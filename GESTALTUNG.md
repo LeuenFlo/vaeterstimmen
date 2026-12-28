@@ -1,0 +1,24 @@
+# Gestaltung: Richtlinien, Vorbilder, Werkzeuge
+
+Gesammelt am 28. Dezember 2026. Rechts steht, was die Seite daraus macht.
+
+| Richtlinie | Umsetzung |
+| --- | --- |
+| [Core Web Vitals](https://web.dev/articles/defining-core-web-vitals-thresholds): LCP bis 2,5 s, INP bis 200 ms, CLS bis 0,1 | Jedes Kapitel ist fertiges HTML, Stimmen laden danach |
+| [WCAG 2.2](https://www.w3.org/WAI/standards-guidelines/wcag/new-in-22/): Ziele ab 24 × 24 px, sichtbarer Fokus, Ziehen nie als einziger Weg | Ziele meist 44 px, Blatt am Handy per Ziehen, Tippen oder Taste |
+| [Apple Design Tips](https://developer.apple.com/design/tips): Ziele ab 44 × 44 pt | Hauptmenü unten am Handy, in Daumennähe |
+| [Web Interface Guidelines](https://github.com/vercel-labs/web-interface-guidelines): Zustand in der Adresse, echte Links, wenig und abbrechbare Bewegung | Vers und Autor stehen in der Adresse, Bewegung nur als Antwort auf eine Handlung |
+| [Dark Mode, Nielsen Norman Group](https://www.nngroup.com/topic/readability/): Nutzer denken dabei ans System | Folgt dem System, lässt sich aber umstellen |
+| [CSS Wrapped 2026](https://chrome.dev/css-wrapped-2026/) | View Transitions, Popover, `:has()`, `light-dark()`, `text-wrap: pretty` |
+
+Vorbilder: Sefaria (Vers antippen, Kommentar daneben), NeuBible (Ruhe und Typografie), Reader's Bibles (Text ohne Ablenkung).
+
+## Prüfen
+
+- Tempo, Zugänglichkeit, Auffindbarkeit: `npx lighthouse <Adresse>`
+- Zugänglichkeit im Detail: [axe-core](https://github.com/dequelabs/axe-core), Regeln bis WCAG 2.2 AA
+- Beides ersetzt keinen Test mit echten Menschen.
+
+## Eigener Stil
+
+Das Mosaik ist das eine auffällige Element, alles andere bleibt still. Ein Stein steht immer für etwas: ein Kapitel, einen Vers oder einen Autor. Farben: Glas, Lapis und Gold. Schriften: Marcellus nach römischen Inschriften, Gentium für deutschen und griechischen Lesetext, Instrument Sans für die Bedienung.

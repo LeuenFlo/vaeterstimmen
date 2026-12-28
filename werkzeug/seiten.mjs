@@ -1,0 +1,71 @@
+// Erzeugt die fertigen HTML-Seiten aus den Daten in docs/. Aufruf: node werkzeug/seiten.mjs
+import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';
+const D=path.resolve(process.argv[2]||path.join(import.meta.dirname,'../docs'))+'/',WEB='https://leuenflo.github.io/vaeterstimmen/';
+const lies=f=>JSON.parse(fs.readFileSync(D+f)),E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const B=lies('buecher.json'),A=lies('autoren.json'),K=B.flatMap((b,i)=>b.c.map((_,j)=>[i,j+1]));
+const v=crypto.createHash('sha1').update(['app.js','stil.css','sw.js','autoren.json','buecher.json'].map(f=>fs.readFileSync(D+f)).join('')).digest('hex').slice(0,8);
+const zahl=(n,a,b)=>n.toLocaleString('de-CH')+'\u00a0'+(n==1?a:b);
+const st=n=>n<1?0:n<3?1:n<6?2:n<10?3:n<16?4:n<26?5:6,KS=[2.5,4.5,7,10.5,13.5,17],kst=n=>{let i=0;while(i<6&&n>=KS[i])i++;return i};
+const sp=l=>l=='g'||l=='l'?l:'o',SPR={g:'Griechisch',l:'Lateinisch',s:'Syrisch',k:'Koptisch',a:'Armenisch'},um=a=>a.y?'†\u00a0um\u00a0'+a.y:'',ueber=a=>[E(a.d),um(a)].filter(Boolean).join(', ');
+const ico={suche:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/>',merk:'<path d="M6 3.5h12V21l-6-4.6L6 21z"/>',autoren:'<circle cx="9" cy="8" r="4"/><path d="M2 20.5C2.6 16 5.3 14 9 14s6.4 2 7 6.5M16 4.4a4 4 0 0 1 0 7.2M18.5 14.6c2 .9 3.2 2.9 3.5 5.9"/>',mosaik:'<path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/>'},I=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ico[n]}</svg>`;
+function seite(ziel,{titel,text,haupt,ort='',art='',index=true}){
+  const t=ziel.split('/').filter(Boolean).length,r=t?'../'.repeat(t):'./',an=x=>art==x?' aria-current="page"':'';
+  const h=`<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>${E(titel)}</title><meta name="description" content="${E(text)}">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0f1517" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website"><meta property="og:locale" content="de_CH"><meta property="og:site_name" content="Väterstimmen"><meta property="og:title" content="${E(titel)}"><meta property="og:description" content="${E(text)}"><meta property="og:image" content="${WEB}bild.png"><meta name="twitter:card" content="summary_large_image">
+${index?`<link rel="canonical" href="${WEB}${ziel}">`:'<meta name="robots" content="noindex">'}
+<link rel="icon" href="${r}icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="${r}icon-180.png"><link rel="manifest" href="${r}app.webmanifest">
+<link rel="preload" href="${r}f/marcellus-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="${r}f/gentium-book-plus-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="${r}f/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>try{const o=JSON.parse(localStorage.getItem('vs.opt'))||{},h=document.documentElement;if(o.t)h.dataset.theme=o.t;if(o.gr)h.style.setProperty('--gr',o.gr);h.classList.toggle('gk',!!o.g);h.classList.toggle('zeilen',!!o.z);h.classList.toggle('blatt-zu',location.hash.length>1)}catch{}</script>
+<link rel="stylesheet" href="${r}stil.css?${v}"><script src="${r}app.js?${v}" defer></script></head><body>
+<a class="sprung" href="#inhalt">Zum Inhalt</a>
+<header id="kopf"><a id="home" href="${r}" aria-label="Väterstimmen, Startseite"><img src="${r}icon.svg" alt="" width="24" height="24"><span>Väterstimmen</span></a><div id="ort">${ort}</div>
+<div class="re"><nav aria-label="Hauptmenü"><button data-x="gehe" aria-keyshortcuts="/">${I('suche')}<span>Suche</span></button><a href="${r}autoren/"${an('autoren')}>${I('autoren')}<span>Autoren</span></a><a href="${r}merkliste/"${an('merkliste')}>${I('merk')}<span>Merkliste</span><b class="mz" hidden></b></a><a class="nurm" href="${r}"${an('start')}>${I('mosaik')}<span>Kapitel</span></a></nav><button id="aa" popovertarget="dar" aria-label="Darstellung" title="Darstellung">Aa</button></div></header>
+<main id="inhalt" tabindex="-1" data-art="${art}">${haupt}</main>
+</body></html>`;
+  fs.mkdirSync(D+ziel,{recursive:true});fs.writeFileSync(D+ziel+'index.html',h);
+}
+const mosaik=(wert,r,kl='',q='')=>`<div class="mos ${kl}">`+B.map((b,i)=>`<h2>${E(b.n)}</h2>`+b.c.map((c,j)=>{const[n,t]=wert(i,j);return `<a class="n${n}" href="${r}${b.s}/${j+1}/${q}" title="${E(b.n)} ${j+1}: ${E(t)}"><span class="sr">${E(b.n)} </span>${j+1}<span class="sr">, ${E(t)}</span></a>`}).join('')).join('')+'</div>';
+for(const x of [...B.map(b=>b.s),'autoren','autor','merkliste','suche','hinweise'])fs.rmSync(D+x,{recursive:true,force:true});
+
+// Start
+seite('',{titel:'Väterstimmen. Das Neue Testament mit den Kirchenvätern',text:'Das Neue Testament, Vers für Vers mit den Gedanken der Kirchenväter auf Deutsch. Mit griechischem Text, Suche und Merkliste.',art:'start',haupt:`<section class="start"><h1>Väter&shy;stimmen</h1><div><p>Das Neue Testament, Vers für Vers mit den Gedanken der Kirchenväter.</p><button class="feld" data-x="gehe">${I('suche')}<span>Stelle, Wort oder Autor</span></button><a id="wl" hidden></a></div></section>${mosaik((i,j)=>{const a=B[i].c[j][1];return[kst(a),'im Schnitt '+String(a).replace('.',',')+' Autoren pro Vers']},'')}
+<div class="skala"><span aria-hidden="true">${[0,1,2,3,4,5,6].map(i=>`<i class="n${i}"></i>`).join('')}</span>Jeder Stein ist ein Kapitel. Je kräftiger, desto mehr Stimmen pro Vers.</div><footer><a href="hinweise/">Quellen und Hinweise</a><a href="https://github.com/LeuenFlo/vaeterstimmen">Quellcode auf GitHub</a></footer>`});
+
+// Kapitel
+K.forEach(([b,c],i)=>{
+  const X=B[b],T=(X.T??=lies(`b/${X.s}.json`)).filter(x=>x.c==c),d=lies(`d/${X.s}-${c}.json`),z={},r='../../',li=(k,t,kl,l)=>k?`<a class="${kl}" href="${r}${B[k[0]].s}/${k[1]}/" rel="${kl}" aria-label="${l}: ${E(B[k[0]].n)} ${k[1]}">${t(k)}</a>`:'<span></span>';
+  for(const o of d)if(!A[o.a].x){(z[o.a]??=new Set);o.v.forEach(q=>z[o.a].add(q[0]))}
+  const N=Object.entries(z).map(([a,s])=>[+a,s.size]).sort((p,q)=>q[1]-p[1]);
+  const leer=x=>x.g||(X.k=='Apg'&&c==19)||(X.k=='2Kor'&&c==13)?'In dieser Übersetzung Teil des vorigen Verses.':'Dieser Vers fehlt im griechischen Grundtext dieser Übersetzung.';
+  const vers=x=>`<a class="v" href="#${x.v}" data-v="${x.v}" data-a="${x.a}"><sup class="n${st(x.a)}">${x.v}</sup>${x.t?`<span class="t">${E(x.t)}</span>`:`<em>${leer(x)}</em>`}${x.g?`<span class="gk" lang="grc">${E(x.g)}</span>`:''}</a> `;
+  const kz=s=>E(s.length>104?s.slice(0,s.lastIndexOf(' ',98))+' …':s),top=[...T].sort((p,q)=>q.a-p.a).slice(0,5).filter(x=>x.a);
+  seite(`${X.s}/${c}/`,{titel:`${X.n} ${c} mit den Kirchenvätern – Väterstimmen`,text:`${X.n} ${c}: ${N.length?zahl(N.length,'Autor','Autoren')+' der alten Kirche zu diesem Kapitel, Vers für Vers auf Deutsch.':'Text deutsch und griechisch.'} ${T[0].t.slice(0,90)} …`,art:'kapitel',
+  ort:li(K[i-1],()=>'‹','prev','Voriges Kapitel')+`<button class="hier" data-x="gehe" aria-label="${E(X.n)} ${c}, anderes Kapitel wählen">${E(X.n)} ${c}</button>`+li(K[i+1],()=>'›','next','Nächstes Kapitel'),
+  haupt:`<div class="lesen" data-b="${b}" data-c="${c}"><article id="text"><h1>${E(X.n)} <span class="stein n${kst(X.c[c-1][1])}">${c}</span></h1><div class="nur" id="nur" hidden></div><div class="fl">${T.map(vers).join('')}</div><nav class="weiter" aria-label="Kapitel">${li(K[i-1],k=>`‹ ${E(B[k[0]].n)} ${k[1]}`,'prev','Voriges Kapitel')}${li(K[i+1],k=>`${E(B[k[0]].n)} ${k[1]} ›`,'next','Nächstes Kapitel')}</nav></article><aside id="seite" aria-label="Stimmen der Väter"><div id="kap">${N.length?`<h2>Tippe auf einen Vers</h2><h3>Am meisten besprochen</h3>${top.map(x=>`<a class="top" href="#${x.v}"><span class="n${st(x.a)}">${x.v}</span><span>${kz(x.t)} <small>${zahl(x.a,'Autor','Autoren')}</small></span></a>`).join('')}<h3>Wer hier spricht</h3><div class="namen">${N.slice(0,20).map(([a,n])=>`<a href="?autor=${A[a].s}"><span class="pt ${sp(A[a].l)}"></span>${E(A[a].n)}<small>${zahl(n,'Vers','Verse')}</small></a>`).join('')}</div>`:'<h2>Noch still</h2><p class="leer">Zu diesem Kapitel gibt es in der Sammlung keine Stimme.</p>'}</div><div id="stim" hidden></div></aside></div>`});
+});
+
+// Autoren
+{const jh=a=>a.y?Math.ceil(a.y/100):99,G={},N=A.filter(a=>a.x);A.forEach(a=>{if(!a.x)(G[jh(a)]??=[]).push(a)});
+const z=a=>`<a href="../autor/${a.s}/"><b><span class="pt ${sp(a.l)}"></span>${E(a.n)}</b><span>${a.x?'':ueber(a)+'. '}${zahl(a.z,'Vers','Verse')}</span></a>`,J=Object.keys(G).map(Number).sort((a,b)=>a-b),nm=j=>j==99?'Ohne sicheres Datum':j+'. Jahrhundert';
+seite('autoren/',{titel:'Autoren – Väterstimmen',text:`${A.length-N.length} Kirchenväter und frühe Theologen, geordnet nach Jahrhundert, mit ihren Stellen im Neuen Testament.`,art:'autoren',haupt:`<div class="blatt"><h1>Autoren</h1><p>${A.length-N.length} Stimmen von der Zeit der Apostel bis ins frühe Mittelalter, geordnet nach Todesjahr.</p><p class="leg"><span><i class="pt g"></i>Griechisch</span><span><i class="pt l"></i>Latein</span><span><i class="pt"></i>Syrisch und weitere</span></p>${J.map(j=>`<section class="jh"><h2>${nm(j)}</h2><div class="az">${G[j].sort((a,b)=>a.y-b.y||b.z-a.z).map(z).join('')}</div></section>`).join('')}<section class="jh"><h2>Werke ohne Namen</h2><div class="az">${N.map(z).join('')}</div></section></div>`});}
+const off=[];B.reduce((n,b,i)=>(off[i]=n,n+b.c.length),0);
+for(const a of A){const m=new Map(a.c),mx=Math.max(...a.c.map(x=>x[1]));
+seite(`autor/${a.s}/`,{titel:`${a.n} zum Neuen Testament – Väterstimmen`,text:`${a.n}${a.d?', '+a.d:''}: ${zahl(a.z,'Vers','Verse')} des Neuen Testaments in ${zahl(a.c.length,'Kapitel','Kapiteln')}, auf Deutsch.`,art:'autoren',haupt:`<div class="blatt"><h1>${E(a.n)}</h1><p>${ueber(a)}${SPR[a.l]?', '+SPR[a.l]:''}. ${zahl(a.z,'Vers','Verse')} in ${zahl(a.c.length,'Kapitel','Kapiteln')}. Wähle ein Kapitel und lies nur diese Stimme.</p>${mosaik((b,j)=>{const w=m.get(off[b]+j)||0;return[w?Math.max(1,Math.ceil(5*Math.sqrt(w/mx))):0,w?zahl(w,'Vers','Verse'):'keine Stelle']},'../../','klein',`?autor=${a.s}`)}</div>`})}
+seite('merkliste/',{titel:'Merkliste – Väterstimmen',text:'Deine gemerkten Stellen.',art:'merkliste',index:false,haupt:'<div class="blatt"><h1>Merkliste</h1><div id="erg"></div></div>'});
+seite('suche/',{titel:'Suche – Väterstimmen',text:'Suche im Neuen Testament und bei den Kirchenvätern.',art:'suche',index:false,haupt:'<div class="blatt"><h1>Suche</h1><form id="sf" role="search"><label class="sr" for="q2">Stelle, Wort oder Autor</label><input id="q2" name="q" type="search" placeholder="Stelle, Wort oder Autor …" autocomplete="off" enterkeyhint="search"><button>Suchen</button></form><div id="erg"></div></div>'});
+const cc=(n,t)=>`<a href="https://creativecommons.org/licenses/${n}/4.0/deed.de">${t} 4.0</a>`;
+seite('hinweise/',{titel:'Quellen und Hinweise – Väterstimmen',text:'Woher die Texte stammen, welche Lizenzen gelten und wie die Seite funktioniert.',art:'hinweise',haupt:`<div class="blatt"><h1>Quellen und Hinweise</h1>
+<p>Zu jedem Vers stehen hier Auszüge von Kirchenvätern, die ihn auslegen oder anführen. Unterstrichen ist der Satz, in dem der Vers vorkommt. „Ausleger“ sind Werke, die laut Titel dieses biblische Buch erklären. „Wichtigste zuerst“ stellt sie voran, danach Stellen, die den Vers öfter nennen und mehr dazu sagen. Eine Wertung ist das nicht.</p>
+<h2>Bibeltext</h2><p>Leonberger Bibel (NA28), © 2017 verlag causa mundi, ${cc('by-nc-nd','CC BY-NC-ND')}, unverändert. Griechisch: The Greek New Testament: SBL Edition, © 2010 Society of Biblical Literature und Logos Bible Software, ${cc('by','CC BY')}, ohne die Zeichen des Apparats. Die beiden Texte gehen auf verschiedene Ausgaben zurück und weichen an einzelnen Stellen voneinander ab.</p>
+<h2>Väterstellen</h2><p>Deutsche Übersetzungen von <a href="https://erste-christen.de">Die ersten Christen</a>, ${cc('by-nc-sa','CC BY-NC-SA')}, Stand 27. Dezember 2026. Für diese Seite wurden sie nach Versen geordnet und gekürzt. Die Sammlung sagt nicht, wie ihre Übersetzungen entstanden sind. Prüfe wichtige Zitate an einer gedruckten Ausgabe.</p>
+<h2>Autoren</h2><p>Namen folgen der Sammlung, auch wo die Echtheit eines Werks umstritten ist. Lebensdaten und Kurzbeschreibungen sind für diese Seite ergänzt, die Jahre gerundet. Das Jahrhundert richtet sich nach dem Todesjahr.</p>
+<h2>Bedienung</h2><p>Die Pfeiltasten links und rechts wechseln den Vers, die Taste / öffnet die Suche. Ein Klick auf einen Autorennamen zeigt nur noch ihn, bis du „Alle zeigen“ wählst. Kapitel, die du geöffnet hast, bleiben auch ohne Internet lesbar. Unter „Aa“ stellst du Schriftgröße, Farben und den griechischen Text ein.</p>
+<h2>Daten</h2><p>Merkliste und Einstellungen bleiben in deinem Browser. Die Seite setzt keine Cookies und misst keine Besuche. Sie liegt bei GitHub Pages.</p><p>Schriften: Marcellus, Instrument Sans, Gentium Book Plus (SIL Open Font License).</p></div>`});
+seite('404/',{titel:'Seite nicht gefunden – Väterstimmen',text:'Diese Seite gibt es nicht.',index:false,haupt:'<div class="blatt"><h1>Diese Seite gibt es nicht</h1><p>Vielleicht hat sich die Adresse geändert. Über die Suche findest du jede Stelle, zum Beispiel Röm 8,28.</p></div>'});
+fs.writeFileSync(D+'404.html',fs.readFileSync(D+'404/index.html','utf8').replaceAll('"../','"/vaeterstimmen/'));fs.rmSync(D+'404',{recursive:true});
+fs.writeFileSync(D+'sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+['','autoren/','hinweise/',...K.map(([b,c])=>`${B[b].s}/${c}/`),...A.map(a=>`autor/${a.s}/`)].map(u=>`<url><loc>${WEB}${u}</loc></url>`).join('\n')+'\n</urlset>\n');
+fs.writeFileSync(D+'app.webmanifest',JSON.stringify({name:'Väterstimmen',short_name:'Väterstimmen',lang:'de',start_url:'./',scope:'./',display:'standalone',background_color:'#ffffff',theme_color:'#173f86',icons:[{src:'icon-192.png',sizes:'192x192',type:'image/png'},{src:'icon-512.png',sizes:'512x512',type:'image/png',purpose:'any maskable'}]},null,1));
+console.log('Seiten',K.length+A.length+6,'Version',v);

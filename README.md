@@ -1,6 +1,6 @@
 # Väterstimmen
 
-Das Neue Testament, Vers für Vers mit deutschen Auszügen der Kirchenväter. Eine statische Webseite ohne Server und ohne Build-Schritt, die Seite selbst liegt in `docs/`.
+Das Neue Testament, Vers für Vers mit deutschen Auszügen der Kirchenväter. Online unter https://leuenflo.github.io/vaeterstimmen/. Eine statische Webseite ohne Server, die fertige Seite liegt in `docs/`. Gestaltung und Richtlinien: [GESTALTUNG.md](GESTALTUNG.md).
 
 ## Veröffentlichen mit GitHub Pages
 
@@ -21,7 +21,10 @@ python3 -m http.server -d docs
 | `docs/b/<buch>.json` | Bibeltext deutsch und griechisch, Zahl der Autoren je Vers |
 | `docs/d/<buch>-<kapitel>.json` | Väterstellen des Kapitels als Auszüge |
 | `docs/t/<n>.json` | lange Fassungen für „Im Zusammenhang“ |
-| `werkzeug/bauen.py` | erzeugt diese Daten neu aus den Quellen |
+| `docs/<buch>/<kapitel>/index.html` | fertige Seite je Kapitel, ebenso `autor/…` |
+| `docs/app.js`, `docs/stil.css`, `docs/sw.js` | Bedienung, Gestaltung, Offline-Speicher. Von Hand bearbeiten |
+| `werkzeug/bauen.py` | erzeugt die Daten neu aus den Quellen |
+| `werkzeug/seiten.mjs` | erzeugt die HTML-Seiten. Nach jeder Änderung an Daten, Stil oder Skript ausführen: `node werkzeug/seiten.mjs` |
 
 Felder einer Stelle: `a` Autor (Zeile in `autoren.json`), `w` Werk, `k` Kapitel, `u` Link, `g` 1 = Werk legt dieses Buch aus, `p` Nummer der langen Fassung, `v` Liste aus `[Vers, Auszug, Beginn, Markierung von, Markierung bis, gekürzt, Rang]`.
 
