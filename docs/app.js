@@ -147,7 +147,7 @@ function satz(x){
   const[,t,s,a,z]=x,q=t.replaceAll('\n\n',' '),d=q.length-t.length,von=Math.max(0,a-s),bis=Math.max(0,z-s),k=q.slice(von,bis)||q,w=d?q:k+q.slice(bis),n=(s,c)=>s.split(c).length-1;
   const S=(w.match(/[^.!?]+[.!?…]+[“‘"]*/g)||[w]).map(e=>e.trim()),zit=e=>{let m=0,i=0;for(const c of e){if('„‚'.includes(c))i++;else if('“‘'.includes(c))i=Math.max(0,i-1);else if(i)m++}return m/Math.max(1,e.length)};
   let o=0,g='';for(const e of S){const b=n(e,'„')-n(e,'“');if(o<=0&&!b&&zit(e)<.4&&e.length>45){g=e;break}o+=b}
-  g=(g||S.find(e=>e.length>45)||w).replace(/\s+/g,' ').replace(/^[ …“‘]+|[ …]+$/g,'');g=g[0].toUpperCase()+g.slice(1);
+  g=(g||S.find(e=>e.length>45)||(w.length>45?w:q)).replace(/\s+/g,' ').replace(/^[ …“‘]+|[ …]+$/g,'');g=g[0].toUpperCase()+g.slice(1);
   return g.length>150?g.slice(0,g.lastIndexOf(' ',145)).replace(/[,;:– -]+$/,'')+' …':/[.!?“‘"]$/.test(g)?g:g+' …';
 }
 const kurzGenug=L=>L.length==1&&L[0][1][1].length<230,istAuf=(a,L)=>kurzGenug(L)||ort.alle!=!!ort.x[a];
