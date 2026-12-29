@@ -36,8 +36,8 @@ const titel=(t,zu,wohin)=>`<div class="ti"><h1>${t}</h1><a class="zu" href="${zu
 for(const x of [...B.map(b=>b.s),'autoren','autor','merkliste','suche','hinweise'])fs.rmSync(D+x,{recursive:true,force:true});
 
 // Start
-// Ton eines Feldes: Väter pro Vers in sechs Stufen, für Bücher und Kapitel gleich
-const ton=x=>'d'+[3,6,9,13,18].filter(g=>x>=g).length,mittel=b=>{const s=b.c.reduce((p,[n,x])=>[p[0]+n,p[1]+n*x],[0,0]);return[s[0],Math.round(s[1]/s[0]*10)/10]};
+// Ton eines Feldes: Väter pro Vers, stufenlos von Glas bis Lapis (Klassen d0 bis d20), für Bücher und Kapitel gleich
+const ST=[0,3,6,10,14,20],ton=x=>{let j=0;while(j<4&&x>=ST[j+1])j++;return'd'+Math.round(4*(j+Math.min(1,(x-ST[j])/(ST[j+1]-ST[j]))))},mittel=b=>{const s=b.c.reduce((p,[n,x])=>[p[0]+n,p[1]+n*x],[0,0]);return[s[0],Math.round(s[1]/s[0]*10)/10]};
 const schnitt=c=>`im Schnitt ${String(c[1]).replace('.',',')} Stimmen pro Vers`;
 seite('',{titel:'Väterstimmen. Das Neue Testament mit den Kirchenvätern',text:'Das Neue Testament, Vers für Vers mit den Gedanken der Kirchenväter auf Deutsch. Mit griechischem Text, Suche und allen Werken zum Lesen.',art:'start',haupt:`<div class="ganz1 start"><div class="kopfz"><h1>Das Neue Testament mit den Kirchenvätern</h1><p><span class="la">Wähle ein Buch und ein Kapitel, tippe auf einen Vers und lies, was sie dazu sagen.</span><span class="hy">Buch wählen, Vers antippen, Stimmen lesen.</span></p></div>
 ${regal(B,13,'Bücher',b=>`<a class="${ton(mittel(b)[1])}" href="${b.s}/${b.c.length>1?'':'1/'}" title="${schnitt(mittel(b))}" style="--z:${b.n.length}"><span class="za"><span class="sr">Kapitel: </span>${b.c.length}</span><span class="na">${E(b.n)}</span></a>`)}

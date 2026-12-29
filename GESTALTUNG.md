@@ -36,4 +36,4 @@ Vorbilder: Sefaria (Vers antippen, Kommentare dazu), NeuBible (Ruhe und Typograf
 
 ## Eigener Stil
 
-Linien teilen die Fläche, sonst nichts: keine Karten, keine Schatten, keine runden Ecken. Dunkle Linien trennen Bereiche, helle trennen Einträge. Ein Punkt steht immer für einen Autor, Gold immer für „hier bist du“. Bücher und Kapitel sind in sechs Glastönen gefüllt: je kräftiger, desto mehr Väter pro Vers (Grenzen 3, 6, 9, 13, 18; überall gleich). Farben: Glas, Lapis und Gold. Schriften: Marcellus nach römischen Inschriften, Gentium für deutschen und griechischen Lesetext, Instrument Sans für die Bedienung.
+Linien teilen die Fläche, sonst nichts: keine Karten, keine Schatten, keine runden Ecken. Dunkle Linien trennen Bereiche, helle trennen Einträge. Ein Punkt steht immer für einen Autor, Gold immer für „hier bist du“. Bücher und Kapitel sind in den Logofarben gefüllt, in 21 feinen Tönen von Weiß über Glas bis Lapis: je kräftiger, desto mehr Väter pro Vers (ab 20 volles Lapis; überall gleich). Farben: Glas, Lapis und Gold. Schriften: Marcellus nach römischen Inschriften, Gentium für deutschen und griechischen Lesetext, Instrument Sans für die Bedienung.
