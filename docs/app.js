@@ -312,7 +312,7 @@ document.addEventListener('click',async e=>{
   if(x=='gehe')oeffne();if(x=='zu')$('#geh').close();
   if(x=='buch'){$('#vor').innerHTML=wahl(+b.dataset.i)+'<button class="link" data-x="zurueck">Alle Bücher</button>';$('#vor a').focus()}
   if(x=='zurueck'){$('#q').value='';vorschlag();$('#q').focus()}
-  if(x=='gr'){const i=grad()+ +b.dataset.d;if(GR[i]){opt.gr=GR[i]+'px';wende()}}
+  if(x=='gr'){const i=grad()+ +b.dataset.d;if(GR[i]){const y=b.getBoundingClientRect().top;opt.gr=GR[i]+'px';wende();scrollBy(0,b.getBoundingClientRect().top-y)}}
   if(x=='bsp'){$('#q').value=b.textContent;vorschlag();$('#q').focus()}
   if(x=='nochmal')zustand();
   if(x=='jh')jahrhundert(+b.dataset.j)
