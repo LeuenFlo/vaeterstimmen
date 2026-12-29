@@ -46,4 +46,4 @@ Lebensdaten und Kurzbeschreibungen der Autoren sind ergänzt und nicht einzeln g
 
 ## Übersetzungen
 
-Voreingestellt ist die Elberfelder 1905, ihr Text steht direkt in `docs/b/`. In den Einstellungen stehen auch Leonberger, Zürcher 1931, Menge 1939, Luther 1912 und die Vulgata Clementina zur Wahl. Ihre Texte liegen in `docs/u/<Übersetzung>/<Buch>.json` und entstehen mit `werkzeug/bibeln.py`; dort stehen auch die Quellen. Abweichende Verszählungen sind an die Leonberger angepasst, damit die Väter beim richtigen Vers stehen.
+Voreingestellt ist die Menge 1939 (`STD` in `docs/app.js`, `werkzeug/seiten.mjs` und `werkzeug/bibeln.py`), ihr Text steht direkt in `docs/b/`. In den Einstellungen stehen auch Leonberger, Zürcher 1931, Elberfelder 1905, Luther 1912 und die Vulgata Clementina zur Wahl. Ihre Texte liegen in `docs/u/<Übersetzung>/<Buch>.json` und entstehen mit `werkzeug/bibeln.py`; dort stehen auch die Quellen. Abweichende Verszählungen sind an die Leonberger angepasst, damit die Väter beim richtigen Vers stehen.
