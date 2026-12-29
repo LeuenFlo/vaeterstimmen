@@ -61,7 +61,7 @@ document.addEventListener('pointerdown',vorab,{passive:true});let warte;document
 
 /* Kapitel: Lesetext und Versüberblick */
 // Steine der Startseite so groß wie möglich, ohne dass man scrollen muss
-const passt=()=>{const m=document.querySelector('.alles');if(!m||m.hidden)return;let a=18,z=66;while(z-a>.4){const s=(a+z)/2;m.style.setProperty('--st',s+'px');m.scrollHeight>m.clientHeight+.5?z=s:a=s}m.style.setProperty('--st',a+'px')};
+const passt=()=>{const m=document.querySelector('.alles');if(!m||m.hidden)return;m.style.removeProperty('--sh');let a=14,z=140;while(z-a>.4){const s=(a+z)/2;m.style.setProperty('--st',s+'px');m.scrollHeight>m.clientHeight+.5?z=s:a=s}const reihen=s=>{m.style.setProperty('--st',s+'px');const y=[...m.children].map(e=>e.offsetTop);return[new Set(y).size,y.filter(q=>q==y.at(-1)).length/y.length]};let[t,l]=reihen(a);if(l*t<.7){const n=t;for(let s=a;s>a*.8&&t==n;s-=.2)[t]=reihen(s);if(t==n)reihen(a)}const g=parseFloat(getComputedStyle(m).rowGap)||0;m.style.setProperty('--sh',(m.clientHeight-g*(t-1))/t-.02+'px')};
 addEventListener('resize',passt);
 function aufbau(){
   passt();  landen();const l=$('.lesen');ort=null;buch=null;html.classList.remove('vers-auf','werk-auf');
