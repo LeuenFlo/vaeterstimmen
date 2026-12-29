@@ -36,15 +36,17 @@ const titel=(t,zu,wohin)=>`<div class="ti"><h1>${t}</h1><a class="zu" href="${zu
 for(const x of [...B.map(b=>b.s),'autoren','autor','merkliste','suche','hinweise'])fs.rmSync(D+x,{recursive:true,force:true});
 
 // Start
-// Ton eines Feldes: Väter pro Vers, stufenlos von Glas bis Lapis (Klassen d0 bis d20), für Bücher und Kapitel gleich
+// Ton eines Feldes: Väter pro Vers, von Glas bis Lapis (Klassen d0 bis d20), für Bücher und Kapitel gleich
 const ST=[0,3,6,10,14,20],ton=x=>{let j=0;while(j<4&&x>=ST[j+1])j++;return'd'+Math.round(4*(j+Math.min(1,(x-ST[j])/(ST[j+1]-ST[j]))))},mittel=b=>{const s=b.c.reduce((p,[n,x])=>[p[0]+n,p[1]+n*x],[0,0]);return[s[0],Math.round(s[1]/s[0]*10)/10]};
+// Kapitel: Vergleich nur im eigenen Buch, halb nach Wert und halb nach Rang, damit ein Ausreißer die anderen nicht gleichmacht
+const kton=b=>{const X=b.c.map(c=>c[1]),S=[...X].sort((p,q)=>p-q),a=S[0],z=S.at(-1),w=Math.min(1,1.6*(z-a)/z);return X.map(x=>{const t=((x-a)/(z-a||1)+(S.indexOf(x)+S.lastIndexOf(x))/2/(S.length-1||1))/2;return'd'+Math.max(1,Math.round(20*(1-w*(1-t))))})};
 const schnitt=c=>`im Schnitt ${String(c[1]).replace('.',',')} Stimmen pro Vers`;
 seite('',{titel:'Väterstimmen. Das Neue Testament mit den Kirchenvätern',text:'Das Neue Testament, Vers für Vers mit den Gedanken der Kirchenväter auf Deutsch. Mit griechischem Text, Suche und allen Werken zum Lesen.',art:'start',haupt:`<div class="ganz1 start"><div class="kopfz"><h1>Das Neue Testament mit den Kirchenvätern</h1><p><span class="la">Wähle ein Buch und ein Kapitel, tippe auf einen Vers und lies, was sie dazu sagen.</span><span class="hy">Buch wählen, Vers antippen, Stimmen lesen.</span></p></div>
 ${regal(B,13,'Bücher',b=>`<a class="${ton(mittel(b)[1])}" href="${b.s}/${b.c.length>1?'':'1/'}" title="${schnitt(mittel(b))}" style="--z:${b.n.length}"><span class="za"><span class="sr">Kapitel: </span>${b.c.length}</span><span class="na">${E(b.n)}</span></a>`)}
 <footer><span class="leg">Je kräftiger die Farbe, desto mehr Stimmen pro Vers</span><a href="hinweise/">Quellen und Hinweise</a></footer></div>`});
 
 // Bücher: ein Feld je Kapitel. Bücher mit einem Kapitel öffnen direkt den Text.
-for(const b of B)if(b.c.length>1)seite(b.s+'/',{titel:`${b.n} mit den Kirchenvätern – Väterstimmen`,text:`${b.n}: alle ${b.c.length} Kapitel, Vers für Vers mit den Gedanken der Kirchenväter auf Deutsch.`,art:'buch',ort:pfad([b.n,'',b.k]),haupt:`<div class="ganz1 blatt1">${titel(E(b.n),'../','alle Bücher')}${raster(b.c.length,i=>`<a class="${ton(b.c[i][1])}" href="${i+1}/" title="${schnitt(b.c[i])}"><span class="sr">Kapitel </span>${i+1}</a>`)}</div>`});
+for(const b of B)if(b.c.length>1){const KT=kton(b);seite(b.s+'/',{titel:`${b.n} mit den Kirchenvätern – Väterstimmen`,text:`${b.n}: alle ${b.c.length} Kapitel, Vers für Vers mit den Gedanken der Kirchenväter auf Deutsch.`,art:'buch',ort:pfad([b.n,'',b.k]),haupt:`<div class="ganz1 blatt1">${titel(E(b.n),'../','alle Bücher')}${raster(b.c.length,i=>`<a class="${KT[i]}" href="${i+1}/" title="${schnitt(b.c[i])}"><span class="sr">Kapitel </span>${i+1}</a>`)}</div>`})}
 
 // Kapitel
 const nam=([b,c])=>B[b].n+(B[b].c.length>1?' '+c:'');
