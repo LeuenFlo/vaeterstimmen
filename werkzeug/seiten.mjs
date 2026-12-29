@@ -31,11 +31,10 @@ const mosaik=(wert,r,kl='',q='')=>`<div class="mos ${kl}">`+B.map((b,i)=>`<h2>${
 for(const x of [...B.map(b=>b.s),'autoren','autor','merkliste','suche','hinweise'])fs.rmSync(D+x,{recursive:true,force:true});
 
 // Start
-const KN={Apostelgeschichte:'Apostelgesch.','1. Thessalonicher':'1. Thess.','2. Thessalonicher':'2. Thess.'},stein=x=>'n'+Math.max(1,kst(x));
 seite('',{titel:'Väterstimmen. Das Neue Testament mit den Kirchenvätern',text:'Das Neue Testament, Vers für Vers mit den Gedanken der Kirchenväter auf Deutsch. Mit griechischem Text, Suche und allen Werken zum Lesen.',art:'start',haupt:`<div class="start"><div class="kopfz"><h1>Väter&shy;stimmen</h1><div><p>Das Neue Testament, Vers für Vers mit den Kirchenvätern.</p><a id="wl" hidden></a></div></div>
-<nav class="buecher" aria-label="Bücher">${B.map(b=>`<a class="bt" href="${b.s}/1/"${b.c.length>1?` data-x="bb" data-b="${b.s}"`:''}><b><span class="la">${E(b.n)}</span><span class="kn">${E(KN[b.n]||b.n)}</span></b><span aria-hidden="true">${b.c.map(c=>`<i class="${stein(c[1])}"></i>`).join('')}</span></a>`).join('')}</nav>
+<nav class="mos alles" aria-label="Bücher und Kapitel">${B.map(b=>`<h2>${b.c.length>1?`<button data-x="bb" data-b="${b.s}">`:`<a href="${b.s}/1/">`}<span class="la">${E(b.n)}</span><span class="kn" aria-hidden="true">${b.k}</span>${b.c.length>1?'</button>':'</a>'}</h2>${b.c.map((c,j)=>`<a class="n${kst(c[1])}" href="${b.s}/${j+1}/" title="${E(b.n)} ${j+1}: im Schnitt ${String(c[1]).replace('.',',')} Stimmen pro Vers"><span class="sr">${E(b.n)} </span>${j+1}</a>`).join('')}`).join('')}</nav><script>{const passt=()=>{const m=document.querySelector('.alles');if(!m||m.hidden)return;let a=18,z=66;while(z-a>.4){const s=(a+z)/2;m.style.setProperty('--st',s+'px');m.scrollHeight>m.clientHeight+.5?z=s:a=s}m.style.setProperty('--st',a+'px')};passt();document.fonts?.ready.then(passt)}</script>
 ${B.filter(b=>b.c.length>1).map(b=>`<section class="kb" data-b="${b.s}" hidden><button class="link" data-x="bz">‹ Alle Bücher</button><h2>${E(b.n)}</h2><div class="mos">${b.c.map((c,j)=>`<a class="n${kst(c[1])}" href="${b.s}/${j+1}/" title="Im Schnitt ${String(c[1]).replace('.',',')} Stimmen pro Vers"><span class="sr">${E(b.n)} </span>${j+1}</a>`).join('')}</div></section>`).join('')}
-<footer><a href="hinweise/">Quellen und Hinweise</a></footer></div>`});
+<footer><span>Je kräftiger der Stein, desto mehr Stimmen pro Vers.</span><a href="hinweise/">Quellen und Hinweise</a></footer></div>`});
 
 // Kapitel
 K.forEach(([b,c],i)=>{

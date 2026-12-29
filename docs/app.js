@@ -49,6 +49,8 @@ const hoch=u=>{u=new URL(u,steht);const z=history.state?.z||[],i=z.lastIndexOf(u
 document.addEventListener('click',e=>{
   const a=e.target.closest('a[href]');if(!a||a.dataset.x||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button||a.target||a.classList.contains('sprung'))return;
   if(getSelection().type=='Range'&&a.classList.contains('v'))return e.preventDefault();
+  // Am Handy sind die Steine klein: Tippen zeigt erst das Buch mit großen Kapiteln
+  if(eng.matches&&e.detail&&a.matches('.alles>a')){const b=$(`.alles [data-b="${a.getAttribute('href').split('/').at(-3)}"]`);if(b){e.preventDefault();return b.click()}}
   const u=ziel(a.href);if(!u)return;e.preventDefault();$('#geh').close();
   const kap=/^[^/]+\/\d+\/$/.test(u.pathname.slice(ROOT.pathname.length));if(kap&&!u.search&&steht.search.includes('autor=')&&(a.closest('#ort')||a.closest('.weiter')))u.search=steht.search;
   if(ohne(u)==ohne(steht)){const n=tiefe(u),j=tiefe(steht);return n<j?hoch(u):gehe(u,n>j||!n&&a.dataset.zu===undefined?'push':'ersetze')}
@@ -58,8 +60,11 @@ const vorab=e=>{const a=e.target.closest?.('a[href]');if(!a||navigator.connectio
 document.addEventListener('pointerdown',vorab,{passive:true});let warte;document.addEventListener('pointerover',e=>{clearTimeout(warte);if(e.pointerType=='mouse')warte=setTimeout(()=>vorab(e),90)},{passive:true});
 
 /* Kapitel: Lesetext und Versüberblick */
+// Steine der Startseite so groß wie möglich, ohne dass man scrollen muss
+const passt=()=>{const m=document.querySelector('.alles');if(!m||m.hidden)return;let a=18,z=66;while(z-a>.4){const s=(a+z)/2;m.style.setProperty('--st',s+'px');m.scrollHeight>m.clientHeight+.5?z=s:a=s}m.style.setProperty('--st',a+'px')};
+addEventListener('resize',passt);
 function aufbau(){
-  landen();const l=$('.lesen');ort=null;buch=null;html.classList.remove('vers-auf','werk-auf');
+  passt();  landen();const l=$('.lesen');ort=null;buch=null;html.classList.remove('vers-auf','werk-auf');
   if(l)ort={b:+l.dataset.b,c:+l.dataset.c,v:0,autor:null,T:$$('.v').map(e=>({v:+e.dataset.v,a:+e.dataset.a,t:e.querySelector('.t')?.textContent||e.querySelector('em').textContent,g:e.querySelector('.gk')?.textContent||''}))};
 }
 const datei=o=>`v/${B[o.b].s}-${o.c}.json`,vEl=v=>$(`.v[data-v="${v}"]`),kopfH=()=>$('#kopf').offsetHeight;
@@ -296,7 +301,7 @@ document.addEventListener('click',async e=>{
   if(x=='mehrk'){ort.x['m'+b.dataset.a]=1;baum()}
   if(x=='ruhe'){const n=!lag('ruhe');lag('ruhe',n);b.closest('.vers').classList.toggle('solo',n);b.textContent=n?ort?'Baum zeigen':'Kapitel zeigen':'Nur Text'}
   if(x=='tab'){$$('[data-x=tab]').forEach(t=>{const da=t==b;t.ariaPressed=da;$('#'+t.dataset.t).hidden=!da})}
-  if(x=='bb'||x=='bz'){const t=()=>{$('.buecher').hidden=x=='bb';$$('.kb').forEach(k=>k.hidden=k.dataset.b!=b.dataset.b);(x=='bb'?$('.kb:not([hidden]) a'):$('.buecher a')).focus({preventScroll:true})};document.startViewTransition&&!ruhig.matches?document.startViewTransition(t):t()}
+  if(x=='bb'||x=='bz'){const t=()=>{$('.alles').hidden=x=='bb';$$('.kb').forEach(k=>k.hidden=k.dataset.b!=b.dataset.b);(x=='bb'?$('.kb:not([hidden]) a'):$('.alles button')).focus({preventScroll:true});passt()};document.startViewTransition&&!ruhig.matches?document.startViewTransition(t):t()}
   if(x=='mehr'){const d=b.nextElementSibling;d.hidden=!d.hidden;b.ariaExpanded=!d.hidden;b.dataset.t??=b.textContent;b.textContent=d.hidden?b.dataset.t:'Weniger zeigen'}
   if(x=='merk'){const da=merk.some(k=>k.id==r.id);merk=da?merk.filter(k=>k.id!=r.id):[...merk,r];lag('merk',merk);b.ariaPressed=!da;b.textContent=da?'Merken':'Gemerkt';melde(da?'Von der Merkliste genommen':'Gemerkt');mz()}
   if(x=='kopie')kopie(b,zitiere(r));if(x=='allekopie')kopie(b,merk.map(zitiere).join('\n\n'));

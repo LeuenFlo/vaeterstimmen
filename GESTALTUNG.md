@@ -19,7 +19,7 @@ Gesammelt am 28. Dezember 2026. Rechts steht, was die Seite daraus macht.
 - Drei Schritte: Bibeltext, Vers mit Baum (Jahrhundert, Vater, Werk), eine Stimme im ganzen Kapitel. Die Stelle zum Vers ist golden, der Text davor und danach blasser.
 - „Nur Text“ blendet den Baum aus. Am Handy ist der Baum die Übersicht und der Text eine eigene Ansicht.
 - Werke lesen sich im selben Aufbau: links die Kapitel, rechts der Text.
-- Die Startseite passt ohne Scrollen auf einen Bildschirm.
+- Die Startseite zeigt alle 260 Kapitel als Mosaik. Die Steine werden so groß, dass alles ohne Scrollen passt. Am Handy öffnet ein Tipp zuerst das Buch mit großen Kapiteln.
 - Die Seite „Väter“ nutzt dieselbe Zeitleiste: ein Punkt je Vater.
 - Wer am Gerät Bewegung reduziert, bekommt keine Übergänge.
 
