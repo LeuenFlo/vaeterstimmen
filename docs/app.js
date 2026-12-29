@@ -246,7 +246,7 @@ let buch=null;
 const ktitel=(t,i)=>{const m=t.match(/^(?:Kapitel|Kap\.)\s*(\d+)\s*[:.–-]?\s*(.*)$/);return m?[m[1],m[2]||'Kapitel '+m[1]]:[i+1,t||'Text']};
 async function werk(){
   const S=$('#werk'),s=S.dataset.s,par=new URLSearchParams(steht.search),nr=+par.get('werk')||0,kap=+par.get('kap')||0,href=steht.href,gilt=()=>steht.href==href&&S.isConnected,m=A[an[s]];
-  if(!nr){html.classList.remove('werk-auf');S.innerHTML='';buch=null;kopfzeile(m.n);document.title=m.n+' – Väterstimmen';scrollTo(0,lagen.get(href)||0);return}
+  if(!nr){html.classList.remove('werk-auf');S.innerHTML='';buch=null;kopfzeile(m.n);document.title=m.n+' – Väterstimmen';scrollTo(0,lagen.get(href)?.y||0);return}
   html.classList.add('werk-auf');let W;try{W=await hol(`a/${s}.json`)}catch{if(gilt())S.innerHTML=fehlt;return}if(!gilt())return;
   const w=W[nr-1];if(!w)return gehe(ohne(steht),'ersetze');const N=w[3].length,k=Math.min(N,kap||1),u=(k,n=nr)=>new URL(`autor/${s}/?werk=${n}${k?'&kap='+k:''}`,ROOT).href,liest=!!kap||N==1;
   if(buch!=nr){buch=nr;S.innerHTML=`<aside class="ba"><div class="bk"><a href="${new URL(`autor/${s}/`,ROOT)}">‹ ${E(m.n)}</a></div><div class="wk"><h1 tabindex="-1">${E(w[1])}</h1><p class="kl">${hatUm(m)}</p></div><nav class="bs baum" aria-label="Kapitel">${w[3].map((t,i)=>{const[z,q]=ktitel(t,i);return`<a class="f" data-k="${i+1}" href="${u(i+1)}"><span class="jahr">${z}</span><span class="mi">${E(q)}</span></a>`}).join('')}</nav></aside><section class="rt"><div class="bar"></div><div class="sc"></div></section>`}
