@@ -21,7 +21,7 @@ Gesammelt am 28. Dezember 2026. Rechts steht, was die Seite daraus macht.
 - Werke lesen sich im selben Aufbau: links die Kapitel, rechts der Text.
 - Die Startseite ist ein Regal: 27 gleiche Felder in zwei Reihen, am Handy zwei Spalten. Es füllt genau einen Bildschirm.
 - Ein Buch wächst beim Antippen zur Seite mit einem Feld je Kapitel. Bücher mit nur einem Kapitel öffnen direkt den Text.
-- Die Seite „Väter“ zeigt alle auf einmal: je Jahrhundert eine Zeile mit einem Punkt pro Stimme, darunter je Vater ein Feld. Die Zeile bleibt beim Scrollen stehen.
+- „Väter“ öffnet neun Spalten, eine je Jahrhundert, gefüllt mit einem Punkt pro Stimme. Ein Tipp führt in die Übersicht aller Väter: je Jahrhundert eine Zeile mit einem Punkt pro Stimme, darunter je Vater ein Feld. Die Zeile bleibt beim Scrollen stehen.
 - Der Kopf ist der Pfad: Buch, Kapitel, Vers. Jedes Feld führt eine Ebene zurück.
 - Links und rechts vom Text liegen das vorige und das nächste Kapitel, am Handy als Pfeile im Kopf.
 - Wer am Gerät Bewegung reduziert, bekommt keine Übergänge.
