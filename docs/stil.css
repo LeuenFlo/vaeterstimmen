@@ -44,12 +44,13 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .na{margin-top:auto;writing-mode:vertical-rl;rotate:180deg;white-space:nowrap;font-family:var(--cap);line-height:1.1}.regal .na{font-size:min(36px,3.1cqw,calc((50cqh - 66px)/(var(--z)*.53)))}
 .pu{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;width:min(118px,80%);margin-top:12px}.pu i{width:7px;height:7px;border-radius:2px;background:var(--s4)}
 .ti{display:flex;align-items:stretch;flex:none;height:96px;border-bottom:1px solid var(--li)}.ti h1{flex:1;align-self:center;font-size:44px;line-height:1.1;padding:0 24px}.zu{width:96px;display:grid;place-items:center;border-left:1px solid var(--li);font:36px/1 var(--cap)}
-.raster a,.leute a{border:1px solid var(--li);margin:0 -1px -1px 0} /* Ränder liegen genau übereinander, so verdeckt kein Feld die Linie des nächsten */
-.raster,.leute{margin:-1px 0 0 -1px}.raster{flex:1;min-height:0;display:flex;flex-wrap:wrap;overflow:hidden}.raster a{flex:1 0 calc(100%/var(--s) - .2px);height:calc(100%/var(--r));display:grid;place-items:center;font:34px/1 var(--cap)}
+/* Jedes Feld zeichnet nur seine rechte und untere Linie, so ist keine doppelt. Die am Bildschirmrand liegen außerhalb. */
+.raster a,.leute a{border:solid var(--li);border-width:0 1px 1px 0}.raster{margin:0 -1px -1px 0}.leute{position:relative;margin-right:-1px}.leute::after{content:"";position:absolute;inset:auto 0 0;border-bottom:1px solid var(--li)}
+.raster{flex:1;min-height:0;display:flex;flex-wrap:wrap;overflow:hidden}.raster a{flex:1 0 calc(100%/var(--s) - .2px);height:calc(100%/var(--r));display:grid;place-items:center;font:34px/1 var(--cap)}
 .leute{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))}.leute a{display:flex;flex-direction:column;min-height:148px;padding:18px 22px}.leute b{font:22px/1.2 var(--cap);margin-bottom:auto;padding-bottom:12px;overflow-wrap:anywhere}.leute span{font-size:14.5px;line-height:1.4;color:var(--dim)}.leute .jahr{color:var(--jahr)}.spalten{flex:1;min-height:0;display:flex;container-type:size;--p:min(1.8cqw,calc((100cqh - 130px)/14/1.3))}.spalten a{flex:1 1 0;display:flex;flex-direction:column;align-items:center;padding:14px 0 0}.spalten a+a{border-left:1px solid var(--li)}
 .pus{margin:auto 0 18px;display:flex;flex-wrap:wrap-reverse;align-content:flex-start;gap:calc(var(--p)*.3);width:calc(var(--p)*4.92)}.pus i{width:var(--p);height:var(--p);border-radius:18%;background:var(--s4)}
 .jn{align-self:stretch;border-top:1px solid var(--li);text-align:center;font:clamp(16px,1.45cqw,24px)/64px var(--cap);white-space:nowrap}
-.blatt1{overflow-x:clip}.ganz1:has(.leute){height:auto;min-height:calc(100dvh - 60px)}.leute{border-bottom:1px solid var(--li);margin-bottom:60px}.ti small{align-self:center;padding:0 24px;color:var(--dim);font-size:16px}.leute :focus-visible{z-index:1}
+.blatt1{overflow-x:clip}.ganz1:has(.leute){height:auto;min-height:calc(100dvh - 60px)}.leute{margin-bottom:60px}.ganz1{overflow:clip}.ti small{align-self:center;padding:0 24px;color:var(--dim);font-size:16px}.leute :focus-visible{z-index:1}
 @media(hover:hover){.regal a,.raster a,.leute a,.zu,.nb{transition:background .18s}.regal a:hover,.raster a:hover,.leute a:hover,.spalten a:hover,.zu:hover,a.nb:hover,.start footer a:hover{background:var(--fl)}}
 .blatt1{view-transition-name:blatt}
 footer{display:flex;flex-wrap:wrap;gap:4px 26px;font-size:15px}footer a{line-height:44px;font-weight:500}
@@ -200,7 +201,7 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 #text{padding:20px 0 0}#text h1{font-size:42px}.nur{top:56px}
 .liest .bar{top:56px!important}
 dialog{margin:0;width:100vw;max-width:none;height:100dvh;max-height:none;border-radius:0}#dar{inset:60px 12px auto auto}}
-@media(max-height:540px){.ganz1{height:auto!important}.regal,.spalten{min-height:560px}.raster{flex:none;height:400px;border-bottom:1px solid var(--li)}}
+@media(max-height:540px){.ganz1{height:auto!important}.regal,.spalten{min-height:560px}.raster{flex:none;height:400px;margin-bottom:0}}
 @media(max-width:360px){#ort>*,#kopf:has(#ort:not(:empty)) #home,#aa{padding-inline:10px}.ti h1{font-size:27px}.kopfz{padding-inline:12px}.kopfz h1{font-size:15px}.regal a{padding-inline:10px}}
 @media(max-width:480px){.ti small{display:none}.we>span,.sg summary>span{overflow-wrap:anywhere}.we small,.sg small{flex:none}.li .zeit{margin-inline:-14px}.li .zeit span{padding-inline:1px;gap:1px}.li .zeit i{width:7px;height:7px}.top{font-size:17px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after,::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important;transition:none!important}}
