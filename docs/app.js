@@ -24,7 +24,7 @@ if(!(opt.u in UE))opt.u='';delete opt.n;
 const wende=()=>{html.classList.toggle('gk',opt.g);html.classList.toggle('ueb',!!opt.u);opt.t?html.dataset.theme=opt.t:delete html.dataset.theme;opt.gr?html.style.setProperty('--gr',opt.gr):html.style.removeProperty('--gr');lag('opt',opt);einst()};
 /* Einstellungen: eine eigene Seite, jede Änderung gilt sofort */
 function einst(){
-  if(!$('#gz'))return;const i=grad();$('#gz').textContent=GR[i]+'';$('[data-d="-1"]').disabled=i==0;$('[data-d="1"]').disabled=i==GR.length-1;$('#og').checked=opt.g;$$('[name=ot]').forEach(r=>r.checked=r.value==opt.t);$$('[name=ou]').forEach(r=>r.checked=r.value==opt.u);$$('.prob blockquote').forEach(q=>q.classList.toggle('an',q.dataset.u==opt.u));
+  if(!$('#gz'))return;const i=grad();$('#gz').textContent=GR[i]+'';$('[data-d="-1"]').disabled=i==0;$('[data-d="1"]').disabled=i==GR.length-1;$('#og').checked=opt.g;$$('[name=ot]').forEach(r=>r.checked=r.value==opt.t);$$('[name=ou]').forEach(r=>r.checked=r.value==opt.u);$$('.prob [data-u]').forEach(q=>q.classList.toggle('an',q.dataset.u==opt.u));
 }
 // Gewählte Übersetzung in den Lesetext setzen. Ohne Verbindung bleibt die Leonberger stehen.
 async function uebers(o){
@@ -312,7 +312,7 @@ document.addEventListener('click',async e=>{
   if(x=='gehe')oeffne();if(x=='zu')$('#geh').close();
   if(x=='buch'){$('#vor').innerHTML=wahl(+b.dataset.i)+'<button class="link" data-x="zurueck">Alle Bücher</button>';$('#vor a').focus()}
   if(x=='zurueck'){$('#q').value='';vorschlag();$('#q').focus()}
-  if(x=='gr'){const i=grad()+ +b.dataset.d;if(GR[i]){const y=b.getBoundingClientRect().top;opt.gr=GR[i]+'px';wende();scrollBy(0,b.getBoundingClientRect().top-y)}}
+  if(x=='gr'){const i=grad()+ +b.dataset.d;if(GR[i]){opt.gr=GR[i]+'px';wende()}}
   if(x=='bsp'){$('#q').value=b.textContent;vorschlag();$('#q').focus()}
   if(x=='nochmal')zustand();
   if(x=='jh')jahrhundert(+b.dataset.j)
