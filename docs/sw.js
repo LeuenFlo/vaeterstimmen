@@ -1,5 +1,5 @@
 // Hält besuchte Kapitel offline bereit. Seiten: zuerst Netz. Schriften und Daten: zuerst Speicher, im Hintergrund erneuert.
-const C='vs-2';
+const C='vs-3';
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('vs-')&&n!=C).map(n=>caches.delete(n)))).then(()=>clients.claim())));
 self.addEventListener('fetch',e=>{

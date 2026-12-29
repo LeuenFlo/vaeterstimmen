@@ -6,11 +6,11 @@ const E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const lag=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('vs.'+k));localStorage.setItem('vs.'+k,JSON.stringify(v))}catch{return null}};
 const puffer={},hol=u=>puffer[u]??=fetch(new URL(u,ROOT)).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).catch(e=>{delete puffer[u];throw e});
 const seiten=new Map,holSeite=u=>{if(!seiten.has(u))seiten.set(u,fetch(u).then(r=>{if(!r.ok)throw Error(r.status);return r.text()}).catch(e=>{seiten.delete(u);throw e}));return seiten.get(u)};
-const zahl=(n,a,b)=>n.toLocaleString('de-CH')+'\u00a0'+(n==1?a:b),eng=matchMedia('(max-width:859px)'),ruhig=matchMedia('(prefers-reduced-motion:reduce)');
+const zahl=(n,a,b)=>n.toLocaleString('de-CH')+'\u00a0'+(n==1?a:b),eng=matchMedia('(max-width:859px)'),breit=matchMedia('(min-width:1000px)'),ruhig=matchMedia('(prefers-reduced-motion:reduce)');
 const st=n=>n<1?0:n<3?1:n<6?2:n<10?3:n<16?4:n<26?5:6,sp=l=>l=='g'||l=='l'?l:'o',um=a=>a.y?'†\u00a0um\u00a0'+a.y:'',ueber=a=>[E(a.d),um(a)].filter(Boolean).join(', ');
 let B,A,an={},ort=null,lauf=0,merk=lag('merk')||[];
 const opt=Object.assign({g:false,n:false,t:'',gr:''},lag('opt')||{});
-const grund=Promise.all([hol('buecher.json'),hol('autoren.json'),hol('pakete.json')]).then(([b,a,s])=>{B=b;A=a;A.forEach((x,i)=>an[x.s]=i);return s});
+const grund=Promise.all([hol('buecher.json'),hol('autoren.json'),hol('kapitel.json')]).then(([b,a,s])=>{B=b;A=a;A.forEach((x,i)=>an[x.s]=i);return s});
 const kurz=(b,c,v)=>`${B[b].k} ${c}${v?','+v:''}`,url=(b,c,v,q='')=>new URL(`${B[b].s}/${c}/${q}${v?'#'+v:''}`,ROOT).href;
 // Adressen der ersten Fassung (#roem-8-28) weiter annehmen
 const alt=h=>{const m=(h||'').match(/^#([1-3]?[a-z]+)-(\d+)(?:-(\d+))?$/);if(m)return new URL(`${m[1]}/${m[2]}/${m[3]?'#'+m[3]:''}`,ROOT).href;const s=(h||'').match(/^#stimme-(.+)$/);if(s)return new URL(`autor/${s[1]}/`,ROOT).href;const p={'#stimmen':'autoren/','#merkliste':'merkliste/','#suche':'suche/','#ueber':'hinweise/','#start':''}[h];return p===undefined?null:new URL(p,ROOT).href};
@@ -33,7 +33,7 @@ const ziel=u=>{u=new URL(u,location);return u.origin==ROOT.origin&&u.pathname.st
 const ohne=u=>u.origin+u.pathname;let steht=new URL(location);
 async function gehe(u,art='push',stein){
   u=new URL(u);const my=++lauf;lagen.set(steht.href,scrollY);
-  if(ohne(u)==ohne(steht)){if(art=='ersetze')history.replaceState(u.hash?history.state:null,'',u);else if(art!='pop')history.pushState(u.hash&&ort&&!ort.v?{t:1}:null,'',u);const q=u.search!=steht.search;steht=u;return zustand(q)}
+  if(ohne(u)==ohne(steht)){if(art=='ersetze')history.replaceState(history.state,'',u);else if(art!='pop')history.pushState({z:[...(history.state?.z||[]),steht.href]},'',u);const q=u.search!=steht.search;steht=u;return zustand(q)}
   html.classList.add('laedt');let t;try{t=await holSeite(ohne(u))}catch{html.classList.remove('laedt');if(my==lauf)location.href=u;return}
   if(my!=lauf)return;html.classList.remove('laedt');
   const doc=new DOMParser().parseFromString(t,'text/html');
@@ -42,24 +42,27 @@ async function gehe(u,art='push',stein){
   if(art!='pop'){$('#inhalt').focus({preventScroll:true});melde(document.title.replace(/ – Väterstimmen$/,''))}
 }
 let hart=false;addEventListener('popstate',e=>{hart=!!e.hasUAVisualTransition;gehe(location.href,'pop')});
-// Vom Versüberblick zurück zum Text: denselben Weg zurück, sonst Adresse ersetzen
-const schliess=()=>{if(history.state?.t)return history.back();const u=new URL(steht);u.hash='';gehe(u.href.replace(/#$/,''),'ersetze')};
+// Tiefe einer Adresse auf derselben Seite: Text, Vers, Stimme oder Vater, Werk, Kapitel
+const tiefe=u=>{const q=u.searchParams;return +u.hash.slice(1)>0?q.has('lies')?2:1:q.has('kap')?2:q.has('werk')?1:0};
+// Nach oben: liegt das Ziel im Verlauf, dorthin zurück, sonst Adresse ersetzen
+const hoch=u=>{u=new URL(u,steht);const z=history.state?.z||[],i=z.lastIndexOf(u.href);i<0?gehe(u,'ersetze'):history.go(i-z.length)};
 document.addEventListener('click',e=>{
-  const a=e.target.closest('a[href]');if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button||a.target||a.classList.contains('sprung'))return;
+  const a=e.target.closest('a[href]');if(!a||a.dataset.x||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button||a.target||a.classList.contains('sprung'))return;
   if(getSelection().type=='Range'&&a.classList.contains('v'))return e.preventDefault();
-  const u=ziel(a.href);if(!u)return;e.preventDefault();$('#geh').close();if(a.dataset.zu=='text')return schliess();
+  const u=ziel(a.href);if(!u)return;e.preventDefault();$('#geh').close();
   const kap=/^[^/]+\/\d+\/$/.test(u.pathname.slice(ROOT.pathname.length));if(kap&&!u.search&&steht.search.includes('autor=')&&(a.closest('#ort')||a.closest('.weiter')))u.search=steht.search;
-  const vv=u.hash&&ohne(u)==ohne(steht)&&steht.hash;gehe(u,vv||a.dataset.zu!==undefined?'ersetze':'push',a.closest('.mos')?a:null);
+  if(ohne(u)==ohne(steht)){const n=tiefe(u),j=tiefe(steht);return n<j?hoch(u):gehe(u,n>j||!n&&a.dataset.zu===undefined?'push':'ersetze')}
+  gehe(u,'push',a.closest('.mos')?a:null);
 });
 const vorab=e=>{const a=e.target.closest?.('a[href]');if(!a||navigator.connection?.saveData)return;const u=ziel(a.href);if(u&&ohne(u)!=ohne(steht))holSeite(ohne(u)).catch(()=>{})};
 document.addEventListener('pointerdown',vorab,{passive:true});let warte;document.addEventListener('pointerover',e=>{clearTimeout(warte);if(e.pointerType=='mouse')warte=setTimeout(()=>vorab(e),90)},{passive:true});
 
 /* Kapitel: Lesetext und Versüberblick */
 function aufbau(){
-  landen();const l=$('.lesen');ort=null;html.classList.remove('vers-auf');
+  landen();const l=$('.lesen');ort=null;buch=null;html.classList.remove('vers-auf','werk-auf');
   if(l)ort={b:+l.dataset.b,c:+l.dataset.c,v:0,autor:null,T:$$('.v').map(e=>({v:+e.dataset.v,a:+e.dataset.a,t:e.querySelector('.t')?.textContent||e.querySelector('em').textContent,g:e.querySelector('.gk')?.textContent||''}))};
 }
-const datei=o=>`d/${B[o.b].s}-${o.c}.json`,vEl=v=>$(`.v[data-v="${v}"]`),kopfH=()=>$('#kopf').offsetHeight;
+const datei=o=>`v/${B[o.b].s}-${o.c}.json`,vEl=v=>$(`.v[data-v="${v}"]`),kopfH=()=>$('#kopf').offsetHeight;
 const verse=()=>ort.autor===null||!ort.D?null:new Set(ort.D.filter(o=>o.a===ort.autor).flatMap(o=>o.v.map(x=>x[0])));
 // Autoren eines Verses nach Todesjahr. Die Punkte am Rand stehen in derselben Reihenfolge.
 const autoren=v=>[...new Set(ort.D.filter(o=>o.v.some(x=>x[0]==v)).map(o=>o.a))].sort((p,q)=>(A[p].y||9999)-(A[q].y||9999)||(A[p].n<A[q].n?-1:1));
@@ -67,23 +70,25 @@ async function zustand(neu){
   await grund;const art=$('#inhalt').dataset.art;
   if(art=='merkliste')return liste();if(art=='suche')return suche();
   if(art=='start'){const l=lag('ort'),w=$('#wl');if(l&&w){const h=l.h[0]=='#'?alt(l.h):l.h;if(h){w.href=h;w.textContent='Weiterlesen bei '+l.n;w.hidden=false}}return}
-  if(!ort)return;const o=ort,href=steht.href,gilt=()=>ort==o&&steht.href==href,s=new URLSearchParams(steht.search).get('autor'),au=s in an?an[s]:null,h=+steht.hash.slice(1)||0,v=o.T.some(x=>x.v==h)?h:0;
+  if($('#werk'))return werk();
+  if(!ort)return;const o=ort,href=steht.href,gilt=()=>ort==o&&steht.href==href,par=new URLSearchParams(steht.search),s=par.get('autor'),au=s in an?an[s]:null,li=(par.get('lies')||'').match(/^(.+)\.(\d+)$/),h=+steht.hash.slice(1)||0,v=o.T.some(x=>x.v==h)?h:0;
   const lade=()=>hol(datei(o)).then(D=>{o.D=D}),oh=hart;hart=false;
   // Beim Antippen kurz auf die Stimmen warten, damit Vers und Punkte zusammen losgehen
   if(v&&!o.D){await Promise.race([lade().catch(()=>{}),new Promise(f=>setTimeout(f,neu?0:350))]);if(!gilt())return}
-  const vor=o.v,wechsel=vor!=v,gleich=o.autor===au,bild=!neu&&!oh&&!vor!=!v?knips(!!vor,vor||v):landen();
+  const vor=o.v,wechsel=vor!=v,gleich=o.autor===au,la=v&&li&&li[1]in an?an[li[1]]:null,ln=li?li[2]-1:0,bild=!neu&&!oh&&!vor!=!v&&la===null?knips(!!vor,vor||v):landen();
   if(v&&!vor){o.lage=neu?null:scrollY;o.start=v}
-  o.v=v;o.autor=au;if(wechsel||!gleich){o.jh=0;o.k=false;o.x={};o.alle=null}
+  o.v=v;o.autor=au;if(wechsel||!gleich){o.jh=0;o.k=false;o.x={};o.alle=false}
+  const war=o.la??null;o.la=la;o.ln=ln
   lag('ort',{h:url(o.b,o.c,v),n:kurz(o.b,o.c,v)});document.title=(v?kurz(o.b,o.c,v):`${B[o.b].n} ${o.c} mit den Kirchenvätern`)+' – Väterstimmen';
   html.classList.toggle('vers-auf',!!v);
-  if(v){html.classList.add('kennt');lag('kennt',1);vers();if(wechsel)scrollTo(0,0)}
+  if(v){html.classList.add('kennt');lag('kennt',1);wechsel||!gleich?vers():stimme();if(wechsel&&la===null)scrollTo(0,0);else if(war!==null&&la===null&&!breit.matches)scrollTo(0,lagen.get(steht.href)||0)}
   else{zeichne();$('#stim').innerHTML='';if(vor){const z=o.start==vor&&gleich?o.lage:null;scrollTo(0,z??scrollY+vEl(vor).getBoundingClientRect().top-kopfH()-60)}}
   if(bild)fliegen(bild,vor||v);
-  if(wechsel&&!neu)(v?$('#stim h1'):vEl(vor)).focus({preventScroll:true});
-  if(wechsel&&v)melde(`${kurz(o.b,o.c,v)}, ${zahl(o.T.find(x=>x.v==v).a,'Stimme','Stimmen')}`);
+  if(wechsel&&!neu)(v?$('#stim h1'):vEl(vor)).focus({preventScroll:true});else if(!neu&&v&&la!==war)(la===null||breit.matches?$(`#stim [data-r="${la===null?war:la+(o.ln?'-'+o.ln:'')}"]`):$('.les h2'))?.focus({preventScroll:true});
+  if(wechsel&&v&&la===null)melde(`${kurz(o.b,o.c,v)}, ${zahl(o.T.find(x=>x.v==v).a,'Stimme','Stimmen')}`);
   if(!v&&au===null){if(!o.D&&!navigator.connection?.saveData)(window.requestIdleCallback||setTimeout)(()=>{if(ort==o)lade().catch(()=>{})},{timeout:2000});return}
   if(o.D)return;
-  try{await lade()}catch{if(gilt()&&v)$('#stim .re2').innerHTML='<p class="leer">Die Stimmen ließen sich nicht laden. Prüfe die Verbindung.</p><button class="mehr" data-x="nochmal">Nochmals laden</button>';return}
+  try{await lade()}catch{if(gilt()&&v)$('#stim .sc').innerHTML='<p class="leer">Die Stimmen ließen sich nicht laden. Prüfe die Verbindung.</p><button class="mehr" data-x="nochmal">Nochmals laden</button>';return}
   if(gilt()){landen();v?vers():zeichne()}
 }
 function zeichne(){
@@ -106,15 +111,15 @@ function messen(t){
 // Sichtbare Teile der alten Ansicht als Bild behalten
 function knips(ov,v){
   landen();if(ruhig.matches||!document.body.animate)return null;const t=teile(ov,v);if(!t.text)return null;
-  const bild=document.createElement('div');bild.className=ov?'':'lesen'+($('#text').classList.contains('gefiltert')?' gefiltert':'');
-  for(const e of $$(ov?'#stim .kopf,#stim .li,#stim .auf,#stim .ka':'#text>h1,#text>.hin,#text>.nur:not([hidden]),.v,#kap,.weiter')){
+  const bild=document.createElement('div');bild.className=ov?$('#stim').className.replace('vers','')+' bild':'lesen'+($('#text').classList.contains('gefiltert')?' gefiltert':'');
+  for(const e of $$(ov?breit.matches?'#stim .ba,#stim .rt':'#stim .bk,#stim .vs,#stim .zeit,#stim .kn,#stim .baum>*,#stim .bar,#stim .les':'#text>h1,#text>.hin,#text>.nur:not([hidden]),.v,#kap,.weiter')){
     const r=sicht(e);if(!r)continue;const k=e.cloneNode(true);if(!ov&&e.dataset.v==v)k.querySelectorAll('.t,.dt').forEach(x=>x.style.visibility='hidden');
     for(const x of[k,...k.querySelectorAll('[id],[data-v]')]){x.removeAttribute('id');x.removeAttribute('data-v')}
-    Object.assign(k.style,{position:'absolute',margin:0,left:r.x+'px',top:r.y+'px',width:r.width+'px',maxWidth:'none'});bild.append(k)}
+    Object.assign(k.style,{position:'absolute',margin:0,left:r.x+'px',top:r.y+'px',width:r.width+'px',maxWidth:'none'});if(ov&&breit.matches){k.style.height=r.height+'px';k.dataset.y=e.querySelector('.bs,.sc').scrollTop}bild.append(k)}
   return{m:messen(t),bild};
 }
 function fliegen(f,v){
-  const ov=!!ort.v;buehne.replaceChildren(f.bild);
+  const ov=!!ort.v;buehne.replaceChildren(f.bild);f.bild.querySelectorAll('[data-y]').forEach(k=>k.querySelector('.bs,.sc').scrollTop=k.dataset.y);
   if(!ov){lauf1(f.bild,[{opacity:1},{opacity:0}],{duration:160});
     for(const e of $$('#text>*:not(.fl),.v')){if(!sicht(e))continue;const da=+e.dataset.v==v;lauf1(e,[{opacity:0},{opacity:1}],da?{duration:200,delay:60}:{duration:340,delay:130})}
     const p={backgroundColor:'var(--pan)',boxShadow:'0 0 0 8px var(--pan)'};lauf1(vEl(v),[p,{...p,offset:.45},{backgroundColor:'transparent',boxShadow:'0 0 0 8px transparent'}],{duration:1100,easing:'ease-in-out'});
@@ -126,51 +131,104 @@ function fliegen(f,v){
     z.forEach((w,i)=>{const e=document.createElement('b');e.textContent=w.t;e.style.cssText=`font:${c.font};line-height:${w.h}px`;flug(e,a[i],w,0,400);if(zeile(a,i)!=zeile(z,i))lauf1(e,[{opacity:1},{opacity:0,offset:.35},{opacity:0,offset:.6},{opacity:1}],{duration:400,easing:'linear'})});ziele.push(t.text)}
   t.punkte.forEach(([i,e],x)=>{const p=f.m.punkte.get(i),q=n.punkte.get(i);if(!p?.height||!q.height)return;const u=document.createElement('u');u.style.cssText=`width:${q.width}px;height:${q.height}px;background:${getComputedStyle(e).backgroundColor}`;flug(u,p,q,50+150*x/t.punkte.length,430);ziele.push(e)});
   ziele.forEach(e=>e.style.visibility='hidden');
-  for(const e of $$('#stim .kopf,#stim .li>:not(.vt),#stim .re2'))lauf1(e,[{opacity:0},{opacity:1}],{duration:260,delay:e.className=='re2'?240:90});
+  for(const e of $$('#stim .bk,#stim .ja,#stim .kn,#stim .baum,#stim h1,#stim .sc'))lauf1(e,[{opacity:0},{opacity:1}],{duration:260,delay:e.matches('.sc,.baum')?240:90});
   uhr=setTimeout(landen,650);
 }
 for(const e of['wheel','touchmove'])addEventListener(e,()=>{if(laeufe.length&&ort?.v)landen()},{passive:true});
 
 /* Stellen */
 let reg={},rn=0;
-const mid=(o,x,b,c)=>`${B[b].s}-${c}-${x[0]}|${o.a}|${x[1].slice(0,40)}`;
 const zitat=x=>{const[,t,s,a,z]=x,p=a-s,q=z-s;return `<p>${s?'… ':''}${E(t.slice(0,p))}<mark>${E(t.slice(p,q))}</mark>${E(t.slice(q))}${x[5]&&!/[.!?“"]$/.test(t)?' …':''}</p>`.replaceAll('\n\n',' ')};
-const lang=(t,x)=>{let r='',p=0;for(const q of t.split('\n\n')){const a=Math.min(Math.max(x[3]-p,0),q.length),z=Math.min(Math.max(x[4]-p,0),q.length);r+=`<p>${E(q.slice(0,a))}${z>a?`<mark>${E(q.slice(a,z))}</mark>`:''}${E(q.slice(z))}</p>`;p+=q.length+2}return r};
 const titel=o=>E(o.w)+(o.k&&o.k!=o.w?(/^\d/.test(o.k)?', ':'. ')+E(o.k):'');
-function ein(o,x,b,c,wo,m,vorn='',hinten=''){
-  const n=++rn,id=m?m.id:mid(o,x,b,c),da=merk.some(k=>k.id==id);reg[n]={o,x,id,m:m||{id,h:url(b,c,x[0]),n:kurz(b,c,x[0]),a:A[o.a].n,l:A[o.a].l,o:{w:o.w,k:o.k,u:o.u,p:o.p},x}};const r=reg[n].m;
-  return `<div class="st" data-r="${n}">${wo?`<p class="kl"><a class="wo" href="${E(r.h[0]=='#'?alt(r.h):r.h)}">${E(r.n)}</a></p>`:''}<div class="z">${zitat(x)}</div><p class="kl">${titel(o)}</p><div class="tu">${vorn}${x[5]&&o.p!=null?'<button data-x="lang" aria-expanded="false">Im Zusammenhang</button>':''}<button data-x="merk" aria-pressed="${da}">${da?'Gemerkt':'Merken'}</button><button data-x="kopie">Kopieren</button>${/^https:\/\//.test(o.u)?`<a href="${E(o.u)}" target="_blank" rel="noopener">Ganzes Werk</a>`:''}${hinten}</div></div>`;
+function ein(m,wo=true){
+  const n=++rn,{o,x}=m,da=merk.some(k=>k.id==m.id);reg[n]=m;
+  return `<div class="st" data-r="${n}"><p class="kl"><a class="wo" href="${E(m.h[0]=='#'?alt(m.h):m.h)}">${E(m.n)}</a></p><div class="z">${zitat(x)}</div><p class="kl">${titel(o)}</p><div class="tu">${m.h.includes('lies=')?`<a href="${E(m.h)}">Im Zusammenhang</a>`:''}<button data-x="merk" aria-pressed="${da}">${da?'Gemerkt':'Merken'}</button><button data-x="kopie">Kopieren</button></div></div>`;
+}
+// Eine Stelle für Merkliste und Kopie: Satz mit etwas Umgebung. x = [Vers, Text, Beginn, Markierung von, bis, gekürzt, Rang]
+function stueck(o,b,c,v,t,a,z,h,rang=0,s0=0){
+  let p=Math.max(0,a-220),q=Math.min(t.length,z+320);if(p)p=t.indexOf(' ',p)+1;if(p>a)p=a;if(q<t.length)q=Math.max(z,t.lastIndexOf(' ',q));
+  return{id:`${B[b].s}-${c}-${v}|${o.u.split('#')[1]||o.i}|${o.p}`,h,n:kurz(b,c,v),a:A[o.a].n,l:A[o.a].l,o:{w:o.w,k:o.k||'',u:o.u},x:[v,t.slice(p,q),s0+p,s0+a,s0+z,+(q<t.length),rang]};
 }
 const datum=a=>a.y?Math.ceil(a.y/100):99;
-// Kurzer Satz für den Überblick: der erste ganze Satz, der nicht nur den Vers zitiert
-function satz(x){
-  const[,t,s,a,z]=x,q=t.replaceAll('\n\n',' '),d=q.length-t.length,von=Math.max(0,a-s),bis=Math.max(0,z-s),k=q.slice(von,bis)||q,w=d?q:k+q.slice(bis),n=(s,c)=>s.split(c).length-1;
-  const S=(w.match(/[^.!?]+[.!?…]+[“‘"]*/g)||[w]).map(e=>e.trim()),zit=e=>{let m=0,i=0;for(const c of e){if('„‚'.includes(c))i++;else if('“‘'.includes(c))i=Math.max(0,i-1);else if(i)m++}return m/Math.max(1,e.length)};
-  let o=0,g='';for(const e of S){const b=n(e,'„')-n(e,'“');if(o<=0&&!b&&zit(e)<.4&&e.length>45){g=e;break}o+=b}
-  g=(g||S.find(e=>e.length>45)||(w.length>45?w:q)).replace(/\s+/g,' ').replace(/^[ …“‘]+|[ …]+$/g,'');g=g[0].toUpperCase()+g.slice(1);
-  return g.length>150?g.slice(0,g.lastIndexOf(' ',145)).replace(/[,;:– -]+$/,'')+' …':/[.!?“‘"]$/.test(g)?g:g+' …';
+const jt=j=>j==99?'Ohne Datum':j+'. Jahrhundert',hatUm=a=>[E(a.d),um(a)].filter(Boolean).join(', ');
+// Ganzes Kapitel eines Vaters: Absätze, Überschriften beginnen mit „# “
+async function kapitel(i){const P=await grund;let l=0,h=P.length-1;while(l<h){const m=l+h+1>>1;P[m]<=i?l=m:h=m-1}return(await hol(`k/${l}.json`))[i-P[l]]}
+function absaetze(T,M,p0){
+  return T.map((t,i)=>{if(t.startsWith('# '))return`<h4>${E(t.slice(2))}</h4>`;let r='',p=0;
+    for(const[a,z]of(M?.get(i)||[]).sort((p,q)=>p[0]-q[0])){if(z<=p)continue;r+=E(t.slice(p,Math.max(a,p)))+`<mark>${E(t.slice(Math.max(a,p),z))}</mark>`;p=z}
+    return`<p${M?.has(i)?` class="da"${i==p0?' id="hier"':''}`:''}>${r+E(t.slice(p))}</p>`}).join('');
 }
-const kurzGenug=L=>L.length==1&&L[0][1][1].length<230,istAuf=(a,L)=>kurzGenug(L)||ort.alle!=!!ort.x[a];
-let zeigt=[];
+const wartet='<div class="skel" aria-hidden="true"><i></i><i></i></div>',fehlt='<p class="leer">Der Text ließ sich nicht laden. Prüfe die Verbindung.</p><button class="mehr" data-x="nochmal">Nochmals laden</button>';
+// Alle Stellen eines Autors zu einem Vers, je Kapitel eine, wichtigste zuerst
+function stellen(D,v,a){
+  const m=new Map;for(const o of D)if(a===undefined||o.a===a)for(const x of o.v)if(x[0]==v){let f=m.get(o.a);if(!f)m.set(o.a,f=new Map);const k=f.get(o.i);if(!k)f.set(o.i,{o,x,alle:[[o,x]]});else{k.alle.push([o,x]);if(x[3]>k.x[3]){k.o=o;k.x=x}}}
+  return new Map([...m].map(([a,f])=>[a,[...f.values()].sort((p,q)=>q.x[3]-p.x[3])]));
+}
+const vurl=(v,a=null,n=0)=>{const q=new URLSearchParams;if(ort.autor!==null)q.set('autor',A[ort.autor].s);if(a!==null)q.set('lies',A[a].s+'.'+(n+1));return url(ort.b,ort.c,v,q.size?'?'+q:'')};
 function vers(){
-  const o=ort,x=o.T.find(x=>x.v==o.v),by=new Map;reg={};
-  for(const q of o.D||[])for(const e of q.v)if(e[0]==o.v)by.has(q.a)?by.get(q.a).push([q,e]):by.set(q.a,[[q,e]]);
-  const R=o.D?autoren(o.v):[],nur=o.autor!==null&&by.has(o.autor),aus=a=>by.get(a).some(l=>l[0].g),nk=R.filter(aus).length;
-  const M=R.map((a,i)=>[a,i]).filter(([a])=>(!o.k||aus(a))&&(!nur||a===o.autor)),Z=M.filter(([a])=>!o.jh||datum(A[a])==o.jh);
-  if(o.alle===null)o.alle=nur||R.length<=3;
-  zeigt=Z.map(([a])=>[a,by.get(a).sort((p,q)=>q[1][6]-p[1][6])]);
-  const h=nur?verse():null,nb=d=>{for(let v=o.v+d;v>0&&v<=o.T.length;v+=d)if(!h||h.has(v))return v;return 0},pf=(d,t,l)=>{const v=nb(d);return v?`<a class="pf" data-zu href="#${v}" aria-label="${l}: ${kurz(o.b,o.c,v)}">${t}</a>`:`<span class="pf aus">${t}</span>`},jt=j=>j==99?'Ohne Datum':j+'. Jahrhundert';
-  const zeit=[1,2,3,4,5,6,7,8,99].filter(j=>j>1&&j<99||R.some(a=>datum(A[a])==j)).map(j=>{const L=M.filter(([a])=>datum(A[a])==j);return `<button data-x="jh" data-j="${j}" aria-pressed="${o.jh==j}" ${L.length?'':'disabled'} aria-label="${jt(j)}, ${zahl(L.length,'Stimme','Stimmen')}"><span>${L.map(([a,i])=>`<i data-i="${i}"${o.autor===null?'':` class="${a===o.autor?'an':'fremd'}"`}></i>`).join('')}</span>${j==99?'?':j+'.'}</button>`}).join('');
-  const kann=zeigt.filter(([,L])=>!kurzGenug(L)),auf=kann.every(([a,L])=>istAuf(a,L)),y=scrollY;
-  $('#stim').innerHTML=`<div class="kopf"><a data-zu="text" href="${url(o.b,o.c,0,o.autor!==null?'?autor='+A[o.autor].s:'')}">‹ Zurück zum Text</a><span>${pf(-1,'‹','Voriger Vers')}${pf(1,'›','Nächster Vers')}</span></div>
-<div class="li"><h1 tabindex="-1">${E(B[o.b].n)} ${o.c},${o.v}</h1><p class="vt${dicht(x)?' w':''}">${E(x.t)}</p>${x.g?`<p class="gk" lang="grc">${E(x.g)}</p>`:''}${R.length?`<div class="zeit" role="group" aria-label="Nach Jahrhundert filtern">${zeit}</div><p class="kl">${nur?'Nur '+E(A[o.autor].n):o.jh?`${jt(o.jh)}: ${Z.length} von ${M.length}`:zahl(M.length,'Stimme','Stimmen')+(M.length>1?', nach Todesjahr. Tippe auf ein Jahrhundert.':'')}</p>${!nur&&nk&&nk<R.length?`<label class="ja"><input type="checkbox" id="nurk"${o.k?' checked':''}><span>Nur Ausleger dieses Buches (${nk})</span></label>`:''}${nur&&R.length>1?`<a class="alle" data-zu href="${url(o.b,o.c,o.v)}">Alle ${R.length} Stimmen zeigen</a>`:''}`:''}</div>
-<div class="re2">${o.D?(kann.length>1?`<button class="auf" data-x="auf"><span class="pfeil${auf?' zu':''}">${auf?'Alle zuklappen':'Alle aufklappen'}</span></button>`:'')+(zeigt.map(e=>karte(...e)).join('')||'<p class="leer">Zu diesem Vers gibt es in der Sammlung keine Stimme.</p>'):x.a?'<div class="skel" aria-hidden="true"><i></i><i></i><i></i></div>':''}</div>`;
-  if(scrollY!=y)scrollTo(0,y);
+  const o=ort,x=o.T.find(x=>x.v==o.v),m=o.D?stellen(o.D,o.v):new Map;reg={};
+  o.alleL=o.D?autoren(o.v).map((a,i)=>{const K=m.get(a);return{a,i,K,g:K.some(k=>k.alle.some(q=>q[0].g)),satz:K.flatMap(k=>k.alle).find(q=>q[1][4])?.[1][4]||''}}):[];
+  o.nur=o.autor!==null&&m.has(o.autor);o.L=o.nur?o.alleL.filter(q=>q.a===o.autor):o.alleL;
+  const h=o.nur?verse():null,nb=d=>{for(let v=o.v+d;v>0&&v<=o.T.length;v+=d)if(!h||h.has(v))return v;return 0},pf=(d,t,l)=>{const v=nb(d);return v?`<a class="pf" data-zu href="${vurl(v)}" aria-label="${l}: ${kurz(o.b,o.c,v)}">${t}</a>`:`<span class="pf aus">${t}</span>`},n=o.alleL.length,g=o.alleL.filter(q=>q.g).length;
+  const zeit=[1,2,3,4,5,6,7,8,99].filter(j=>j>1&&j<99||o.alleL.some(q=>datum(A[q.a])==j)).map(j=>{const L=o.L.filter(q=>datum(A[q.a])==j);return `<button data-x="jh" data-j="${j}" aria-pressed="false" ${L.length?'':'disabled'} aria-label="${jt(j)}, ${zahl(L.length,'Stimme','Stimmen')}"><span>${L.map(q=>`<i data-i="${q.i}" data-a="${q.a}"></i>`).join('')}</span>${j==99?'?':j+'.'}</button>`}).join('');
+  $('#stim').innerHTML=`<aside class="ba"><div class="bk"><a href="${url(o.b,o.c,0,o.autor!==null?'?autor='+A[o.autor].s:'')}">‹ ${E(B[o.b].n)} ${o.c}</a><span>${pf(-1,'‹','Voriger Vers')}${pf(1,'›','Nächster Vers')}</span></div>${x.a?`<div class="zeit" role="group" aria-label="Nach Jahrhundert filtern">${zeit}</div>`:''}${!o.nur&&g&&g<n?`<label class="ja"><input type="checkbox" id="nurk"><span>Nur Ausleger dieses Buches (${g})</span></label>`:''}<div class="kn"></div><nav class="bs baum" aria-label="Stimmen und Werke"></nav></aside>
+<section class="rt"><div class="vs"><div class="vo"><h1 tabindex="-1">${E(B[o.b].n)} ${o.c},${o.v}</h1><button class="ruhe" data-x="ruhe"></button></div><p class="vt${dicht(x)?' w':''}">${E(x.t)}</p>${x.g?`<p class="gk" lang="grc">${E(x.g)}</p>`:''}</div><div class="bar"></div><div class="sc"></div></section>`;
+  stimme();
 }
-function karte(a,L){
-  const m=A[a],o=ort,auf=istAuf(a,L),fest=kurzGenug(L),s=auf?L.map(([q,x],i)=>ein(q,x,o.b,o.c,false,null,i||fest?'':'<button class="zk" data-x="klapp"><span class="pfeil zu">Zuklappen</span></button>',i?'':`<a data-zu href="${url(o.b,o.c,0,'?autor='+m.s)}">Im Kapitel nur diese Stimme</a>`)):[];
-  const kopf=`<span class="jahr">${m.y||'–'}</span><span><span class="wer">${E(m.n)}</span>`;
-  return `<article class="ka" data-a="${a}"><h2>${fest?`<span class="zw">${kopf}</span></span>`:`<button class="zw" data-x="klapp" aria-expanded="${auf}">${kopf}${auf?'':`<span class="satz">${E(satz(L[0][1]))}</span><span class="pfeil">Weiterlesen</span>`}</span></button>`}</h2>${auf?`<div class="innen"><p class="kl"><a class="ueber" href="${new URL(`autor/${m.s}/`,ROOT)}">${E(m.d||'Über diese Stimme')}</a>${L.some(l=>l[0].g)?'. <strong>Ausleger</strong>':''}</p>${s[0]}${s.length>1?`<button class="mehr" data-x="mehr" aria-expanded="false">${zahl(s.length-1,'weitere Stelle','weitere Stellen')}</button><div class="rest" hidden>${s.slice(1).join('')}</div>`:''}</div>`:''}</article>`;
+const zeigL=()=>ort.L.filter(q=>(!ort.k||q.g)&&(!ort.jh||datum(A[q.a])==ort.jh));
+function baum(){
+  const o=ort,L=zeigL(),n=o.alleL.length,viel=L.some(q=>q.K.length>1),e=$('#stim .baum'),akt=document.activeElement?.dataset?.r;let h='',jz=0;
+  $('#stim .kn').innerHTML=!n?'':(o.nur&&n>1?`<a data-zu href="${url(o.b,o.c,o.v)}">Alle ${n} Stimmen zeigen</a>`:`<a href="${vurl(o.v)}"${o.la===null?' aria-current="true"':''}>${L.length<n?L.length+' von '+n+' Stimmen':n>1?'Alle '+n+' Stimmen':'1 Stimme'}</a>`)+(viel?`<button data-x="werke">${o.alle?'Werke zuklappen':'Alle Werke zeigen'}</button>`:'');
+  for(const q of L){const m=A[q.a],j=datum(m),K=q.K,da=o.la===q.a,auf=K.length>1&&(o.alle||(o.x[q.a]??da));
+    if(j!=jz){jz=j;h+=`<h2>${jt(j)}<small>${L.filter(p=>datum(A[p.a])==j).length}</small></h2>`}
+    const inn=`<span class="jahr">${m.y||'–'}</span><span class="mi"><b>${E(m.n)}</b>${K.length==1?`<span class="un">${E(K[0].o.w)}</span>`:''}${auf?'':`<span class="sz">${E(q.satz)}</span>`}</span>${K.length>1?`<small>${K.length} Stellen</small>`:''}`;
+    h+=K.length>1?`<button class="f" data-x="vater" data-r="${q.a}" aria-expanded="${auf}"${da&&!auf?' aria-current="true"':''}>${inn}</button>`:`<a class="f" data-r="${q.a}" href="${vurl(o.v,q.a)}"${da?' aria-current="true"':''}>${inn}</a>`;
+    if(auf){const N=o.x['m'+q.a]||da&&o.ln>7?K.length:Math.min(K.length,K.length>9?8:9);h+=`<div class="ks">${K.slice(0,N).map((k,i)=>`<a class="k" data-r="${q.a}${i?'-'+i:'-0'}" href="${vurl(o.v,q.a,i)}"${da&&i==o.ln?' aria-current="true"':''}><b>${E(k.o.w)}</b>${k.o.k?`<span class="un">${E(k.o.k)}</span>`:''}</a>`).join('')}${N<K.length?`<button class="k" data-x="mehrk" data-a="${q.a}">Alle ${K.length} Stellen zeigen</button>`:''}</div>`}
+  }
+  e.innerHTML=h||(n?'<p class="leer">Keine Stimme mit dieser Auswahl.</p>':'');if(akt)e.querySelector(`[data-r="${akt}"]`)?.focus({preventScroll:true});
+  $$('#stim .zeit button').forEach(b=>b.ariaPressed=o.jh==b.dataset.j);$$('#stim .zeit i').forEach(i=>i.className=o.la===null&&!o.nur?'':+i.dataset.a===(o.la??o.autor)?'an':'fremd');
+}
+const roll=()=>breit.matches?$('.vers .sc'):null;
+// Die Stelle mit dem Vers ins obere Drittel holen und den Eintrag im Baum sichtbar machen
+function zurStelle(){
+  const m=$('#hier mark')||$('#hier'),r=roll(),y=e=>e.getBoundingClientRect().top;if(!m)return;
+  if(r){r.scrollTop+=y(m)-y(r)-r.clientHeight*.24;if(r.scrollTop<130)r.scrollTop=0}else{const z=scrollY+y(m)-innerHeight*.34;scrollTo(0,z<130?0:z)}
+}
+function imBaum(){const b=$('.vers .bs'),z=b?.querySelector('[aria-current=true]');if(!z||!breit.matches)return;const o=z.getBoundingClientRect().top-b.getBoundingClientRect().top;if(o<10||o>b.clientHeight-60)b.scrollTop+=o-b.clientHeight/3}
+async function stimme(){
+  const o=ort,S=$('#stim'),e=S.querySelector('.sc'),f=o.la===null?null:o.L.find(q=>q.a===o.la)||o.alleL.find(q=>q.a===o.la);if(o.D&&!f)o.la=null;if(f&&!f.K[o.ln])o.ln=0;
+  const liest=o.la!==null,ruhe=!!lag('ruhe');S.className='vers'+(liest?' liest':'')+(liest&&ruhe?' solo':'');S.querySelector('.ruhe').textContent=ruhe?'Baum zeigen':'Nur Text';baum();
+  if(!o.D){e.innerHTML=o.T.find(x=>x.v==o.v).a?wartet:'';return}
+  if(!f){S.querySelector('.bar').innerHTML='';e.innerHTML=zeigL().map(q=>`<a class="zw" href="${vurl(o.v,q.a)}"><span class="jahr">${A[q.a].y||'–'}</span><span><b>${E(A[q.a].n)}</b><span class="sz">${E(q.satz)}</span></span><i class="wi"></i></a>`).join('')||(o.alleL.length?'':'<p class="leer">Zu diesem Vers gibt es in der Sammlung keine Stimme.</p>');e.scrollTop=0;return}
+  const m=A[f.a],K=f.K[o.ln],k=K.o,F=o.L.flatMap(q=>q.K.map((_,n)=>[q.a,n])),i=F.findIndex(([a,n])=>a==f.a&&n==o.ln),nb=d=>F.length>1?F[(i+d+F.length)%F.length]:null,p=nb(-1),q=nb(1),h=vurl(o.v,f.a,o.ln),pf=(x,t,l)=>x?`<a class="pf" data-zu href="${vurl(o.v,...x)}" aria-label="${l}: ${E(A[x[0]].n)}">${t}</a>`:'';
+  S.querySelector('.bar').innerHTML=`<a href="${vurl(o.v)}">‹ ${o.c},${o.v}</a><span><b>${E(m.n)}</b><small>${E(k.w)}</small></span><span>${pf(p,'‹','Vorige Stelle')}${pf(q,'›','Nächste Stelle')}</span>`;
+  const kopf=`<article class="les"><h2 tabindex="-1"><a href="${new URL(`autor/${m.s}/`,ROOT)}">${E(m.n)}</a></h2><p class="kl">${hatUm(m)}${k.g?(hatUm(m)?', ':'')+'Ausleger dieses Buches':''}</p><p class="wt">${E(k.w)}</p>${k.k?`<h3>${E(k.k)}</h3>`:''}`;
+  e.innerHTML=kopf+wartet+'</article>';if(!breit.matches)scrollTo(0,0);else e.scrollTop=0;imBaum();
+  let T;const gilt=()=>ort==o&&o.la===f.a&&f.K[o.ln]===K&&e.isConnected;try{T=await kapitel(k.i)}catch{if(gilt())e.innerHTML=kopf+fehlt+'</article>';return}if(!gilt())return;
+  const M=new Map;for(const[a,x]of K.alle){if(!M.has(a.p))M.set(a.p,[]);M.get(a.p).push([x[1],x[2]])}
+  const s=stueck(k,o.b,o.c,o.v,T[k.p],K.x[1],K.x[2],h,K.x[3]),n=++rn,da=merk.some(k=>k.id==s.id);reg[n]=s;
+  e.innerHTML=kopf+`<div class="tx" lang="de">${absaetze(T,M,k.p)}</div><div class="st" data-r="${n}"><div class="tu"><button data-x="merk" aria-pressed="${da}">${da?'Gemerkt':'Merken'}</button><button data-x="kopie">Stelle kopieren</button><a href="${new URL(`autor/${m.s}/?werk=${k.n}&kap=${k.j}`,ROOT)}">Im Werk weiterlesen</a>${o.nur?'':`<a data-zu href="${url(o.b,o.c,0,'?autor='+m.s)}">Im Kapitel nur diese Stimme</a>`}<a href="${E(k.u)}" target="_blank" rel="noopener">Quelle</a></div></div>${p&&F.length>1?`<div class="wei"><a data-zu href="${vurl(o.v,...p)}"><small>Davor</small>${E(A[p[0]].n)}</a><a data-zu href="${vurl(o.v,...q)}"><small>Danach</small>${E(A[q[0]].n)}</a></div>`:''}</article>`;
+  zurStelle();if(!ruhig.matches)e.querySelector('.tx').animate([{opacity:0},{opacity:1}],{duration:240,easing:'ease-out'});melde(m.n+', '+k.w);
+}
+
+/* Bibliothek: ein Werk mit seinen Kapiteln */
+let buch=null;
+const ktitel=(t,i)=>{const m=t.match(/^(?:Kapitel|Kap\.)\s*(\d+)\s*[:.–-]?\s*(.*)$/);return m?[m[1],m[2]||'Kapitel '+m[1]]:[i+1,t||'Text']};
+async function werk(){
+  const S=$('#werk'),s=S.dataset.s,par=new URLSearchParams(steht.search),nr=+par.get('werk')||0,kap=+par.get('kap')||0,href=steht.href,gilt=()=>steht.href==href&&S.isConnected,m=A[an[s]];
+  if(!nr){html.classList.remove('werk-auf');S.innerHTML='';buch=null;document.title=m.n+' – Väterstimmen';scrollTo(0,lagen.get(href)||0);return}
+  html.classList.add('werk-auf');let W;try{W=await hol(`a/${s}.json`)}catch{if(gilt())S.innerHTML=fehlt;return}if(!gilt())return;
+  const w=W[nr-1];if(!w)return gehe(ohne(steht),'ersetze');const N=w[3].length,k=Math.min(N,kap||1),u=(k,n=nr)=>new URL(`autor/${s}/?werk=${n}${k?'&kap='+k:''}`,ROOT).href,liest=!!kap||N==1;
+  if(buch!=nr){buch=nr;S.innerHTML=`<aside class="ba"><div class="bk"><a href="${new URL(`autor/${s}/`,ROOT)}">‹ ${E(m.n)}</a></div><div class="wk"><h1 tabindex="-1">${E(w[1])}</h1><p class="kl">${hatUm(m)}</p></div><nav class="bs baum" aria-label="Kapitel">${w[3].map((t,i)=>{const[z,q]=ktitel(t,i);return`<a class="f" data-k="${i+1}" href="${u(i+1)}"><span class="jahr">${z}</span><span class="mi">${E(q)}</span></a>`}).join('')}</nav></aside><section class="rt"><div class="bar"></div><div class="sc"></div></section>`}
+  const war=S.classList.contains('liest');S.className='vers buch'+(liest?' liest':'')+(liest&&lag('ruhe')?' solo':'');S.querySelectorAll('.f').forEach(e=>+e.dataset.k==k&&(liest||breit.matches)?e.setAttribute('aria-current','true'):e.removeAttribute('aria-current'));imBaum();document.title=`${w[1]} – ${m.n}`;
+  const e=S.querySelector('.sc'),pf=(k,t,l)=>k>0&&k<=N?`<a class="pf" data-zu href="${u(k)}" aria-label="${l}">${t}</a>`:`<span class="pf aus">${t}</span>`,[z,q]=ktitel(w[3][k-1],k-1);
+  S.querySelector('.bar').innerHTML=`<a href="${N>1?u(0):new URL(`autor/${s}/`,ROOT)}">‹ ${N>1?'Kapitel':'Werke'}</a><span><b>${E(m.n)}</b><small>${E(w[1])}</small></span><span>${pf(k-1,'‹','Voriges Kapitel')}${pf(k+1,'›','Nächstes Kapitel')}</span>`;
+  if(!liest&&!breit.matches){e.innerHTML='';scrollTo(0,lagen.get(href)||0);return}
+  const kopf=`<article class="les"><div class="vo"><p class="wt">${E(w[1])}${N>1?`, Kapitel ${z}`:''}</p><button class="ruhe" data-x="ruhe">${lag('ruhe')?'Kapitel zeigen':'Nur Text'}</button></div><h2 tabindex="-1">${E(q=='Text'?w[1]:q)}</h2>`;e.innerHTML=kopf+wartet+'</article>';breit.matches?e.scrollTop=0:scrollTo(0,0);
+  let T;try{T=await kapitel(w[2]+k-1)}catch{if(gilt())e.innerHTML=kopf+fehlt+'</article>';return}if(!gilt())return;
+  const nn=(k,l)=>{const[z,t]=ktitel(w[3][k-1],k-1);return`<a data-zu href="${u(k)}"><small>${l} ${z}</small>${E(t)}</a>`};
+  e.innerHTML=kopf+`<div class="tx ganz">${absaetze(T)}</div><p class="kl qu">Übersetzung: <a class="link" href="${E(w[4])}" target="_blank" rel="noopener">Die ersten Christen</a>, CC BY-NC-SA 4.0</p>${N>1?`<div class="wei">${k>1?nn(k-1,'Kapitel'):'<span></span>'}${k<N?nn(k+1,'Kapitel'):''}</div>`:''}</article>`;
+  if(!ruhig.matches)e.querySelector('.tx').animate([{opacity:0},{opacity:1}],{duration:240,easing:'ease-out'});if(war)e.querySelector('h2').focus({preventScroll:true});melde(w[1]+(N>1?', Kapitel '+z:''));
 }
 const dicht=x=>x.a>18&&x.a>x.t.length/4;
 
@@ -208,12 +266,12 @@ async function suche(){
 }
 async function vsuche(){
   const my=lauf,b=+$('#sb').value,lo=wort.toLowerCase(),e=$('#ve'),n=B[b].c.length,R=[],da=new Set;let f=0;const zeig=()=>{if(my==lauf)e.innerHTML=`<p class="kl"><progress max="${n}" value="${f}" aria-label="Fortschritt"></progress> ${f} von ${n} Kapiteln</p>`};zeig();
-  try{for(let i=0;i<n;i+=4)await Promise.all([0,1,2,3].filter(j=>i+j<n).map(async j=>{const c=i+j+1,D=await hol(`d/${B[b].s}-${c}.json`);for(const o of D)for(const x of o.v){const p=x[1].toLowerCase().indexOf(lo),k=o.a+x[1].slice(0,60);if(p<0||da.has(k))continue;da.add(k);const y=[...x];y[3]=x[2]+p;y[4]=y[3]+lo.length;R.push([c,o,y])}f++;zeig()}))}catch{if(my==lauf)e.innerHTML='<p>Ein Kapitel ließ sich nicht laden. Versuche es noch einmal.</p>';return}
-  if(my!=lauf)return;reg={};R.sort((p,q)=>q[2][6]-p[2][6]);
-  e.innerHTML=`<p class="kl">${zahl(R.length,'Stelle','Stellen')}${R.length>50?', die 50 wichtigsten stehen hier':''}</p>`+R.slice(0,50).map(([c,o,x])=>`<article class="ka"><h3><a class="wer" href="../autor/${A[o.a].s}/"><i class="pt ${sp(A[o.a].l)}"></i>${E(A[o.a].n)}</a></h3><p class="kl">${ueber(A[o.a])}</p>${ein(o,x,b,c,true)}</article>`).join('');melde(zahl(R.length,'Stelle','Stellen')+' gefunden');
+  try{for(let i=0;i<n;i+=4)await Promise.all([0,1,2,3].filter(j=>i+j<n).map(async j=>{const c=i+j+1,[D,X]=await Promise.all(['v','w'].map(d=>hol(`${d}/${B[b].s}-${c}.json`)));D.forEach((o,i)=>{const[s0,t]=X[i],p=t.toLowerCase().indexOf(lo),k=o.i+'|'+o.p;if(p<0||da.has(k))return;da.add(k);R.push([c,o,o.v.reduce((p,q)=>q[3]>p[3]?q:p),t,p,s0,D])});f++;zeig()}))}catch{if(my==lauf)e.innerHTML='<p>Ein Kapitel ließ sich nicht laden. Versuche es noch einmal.</p>';return}
+  if(my!=lauf)return;reg={};R.sort((p,q)=>q[2][3]-p[2][3]);
+  e.innerHTML=`<p class="kl">${zahl(R.length,'Stelle','Stellen')}${R.length>50?', die 50 wichtigsten stehen hier':''}</p>`+R.slice(0,50).map(([c,o,x,t,p,s0,D])=>`<article class="ka"><h3><a class="wer" href="../autor/${A[o.a].s}/"><i class="pt ${sp(A[o.a].l)}"></i>${E(A[o.a].n)}</a></h3><p class="kl">${ueber(A[o.a])}</p>${ein(stueck(o,b,c,x[0],t,p,p+lo.length,url(b,c,x[0],`?lies=${A[o.a].s}.${1+stellen(D,x[0],o.a).get(o.a).findIndex(k=>k.o.i==o.i)}`),x[3],s0))}</article>`).join('');melde(zahl(R.length,'Stelle','Stellen')+' gefunden');
 }
 function liste(){reg={};
-  $('#erg').innerHTML=merk.length?`<p>${zahl(merk.length,'Stelle','Stellen')}, nur in diesem Browser gespeichert.</p><div class="tu"><button data-x="allekopie">Alle kopieren</button></div>`+merk.map(k=>`<article class="ka"><h3 class="wer"><i class="pt ${sp(k.l)}"></i>${E(k.a)}</h3>${ein(k.o,k.x,0,0,true,k)}</article>`).join(''):`<p>Noch leer. Tippe bei einer Stelle auf „Merken“, dann findest du sie hier wieder.</p><a class="link" href="${ROOT}">Zu den Kapiteln</a>`;
+  $('#erg').innerHTML=merk.length?`<p>${zahl(merk.length,'Stelle','Stellen')}, nur in diesem Browser gespeichert.</p><div class="tu"><button data-x="allekopie">Alle kopieren</button></div>`+merk.map(k=>`<article class="ka"><h3 class="wer"><i class="pt ${sp(k.l)}"></i>${E(k.a)}</h3>${ein(k)}</article>`).join(''):`<p>Noch leer. Tippe bei einer Stelle auf „Merken“, dann findest du sie hier wieder.</p><a class="link" href="${ROOT}">Zu den Kapiteln</a>`;
 }
 function vaeter(){
   const j=$('[data-x=vjh][aria-pressed=true]')?.dataset.j,viel=$('#vviel').checked,L=$$('.va');let n=0;
@@ -224,7 +282,7 @@ function vaeter(){
 const zitiere=m=>`${m.x[1]}\n(${m.a}, ${m.o.w}${m.o.k&&m.o.k!=m.o.w?', '+m.o.k:''}, zu ${m.n}. ${m.o.u})`;
 const kopie=async(b,t)=>{const o=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='Kopiert';melde('Kopiert')}catch{b.textContent='Ging nicht'}setTimeout(()=>b.textContent=o,1600)};
 document.addEventListener('click',async e=>{
-  const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x,s=b.closest('.st'),r=s&&reg[s.dataset.r];
+  const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x,s=b.closest('.st'),r=s&&reg[s.dataset.r];if(b.tagName=='A')e.preventDefault();
   if(x=='gehe')oeffne();if(x=='zu')$('#geh').close();
   if(x=='buch'){$('#vor').innerHTML=wahl(+b.dataset.i)+'<button class="link" data-x="zurueck">Alle Bücher</button>';$('#vor a').focus()}
   if(x=='zurueck'){$('#q').value='';vorschlag();$('#q').focus()}
@@ -232,24 +290,27 @@ document.addEventListener('click',async e=>{
   if(x=='druck'){$('#dar').hidePopover?.();print()}
   if(x=='nochmal')zustand();
   if(x=='vjh'){b.ariaPressed=b.ariaPressed!='true';$$('[data-x=vjh]').forEach(k=>k!=b&&(k.ariaPressed=false));vaeter()}
-  if(x=='jh'){const j=+b.dataset.j;ort.jh=ort.jh==j?0:j;landen();vers();$(`[data-x=jh][data-j="${j}"]`)?.focus({preventScroll:true})}
-  if(x=='auf'){const zu=!b.querySelector('.zu');ort.alle=zu;ort.x={};landen();vers();$('[data-x=auf]')?.focus({preventScroll:true})}
-  if(x=='klapp'){const k=b.closest('.ka'),a=+k.dataset.a;ort.x[a]=!ort.x[a];k.outerHTML=karte(a,zeigt.find(e=>e[0]==a)[1]);const n=$(`.ka[data-a="${a}"]`),d=n.getBoundingClientRect().top-kopfH();if(d<0)scrollBy(0,d-8);n.querySelector('.zw').focus({preventScroll:true})}
+  if(x=='jh'){const j=+b.dataset.j;ort.jh=ort.jh==j?0:j;landen();ort.la===null?stimme():baum()}
+  if(x=='werke'){ort.alle=!ort.alle;ort.x={};baum();$('[data-x=werke]')?.focus({preventScroll:true})}
+  if(x=='vater'){const a=+b.dataset.r;if(breit.matches&&ort.la!==a)gehe(vurl(ort.v,a),ort.la===null?'push':'ersetze');else{ort.x[a]=b.ariaExpanded!='true';if(ort.alle){ort.alle=false;ort.x={[a]:false}}baum()}}
+  if(x=='mehrk'){ort.x['m'+b.dataset.a]=1;baum()}
+  if(x=='ruhe'){const n=!lag('ruhe');lag('ruhe',n);b.closest('.vers').classList.toggle('solo',n);b.textContent=n?ort?'Baum zeigen':'Kapitel zeigen':'Nur Text'}
+  if(x=='tab'){$$('[data-x=tab]').forEach(t=>{const da=t==b;t.ariaPressed=da;$('#'+t.dataset.t).hidden=!da})}
+  if(x=='bb'||x=='bz'){const t=()=>{$('.buecher').hidden=x=='bb';$$('.kb').forEach(k=>k.hidden=k.dataset.b!=b.dataset.b);(x=='bb'?$('.kb:not([hidden]) a'):$('.buecher a')).focus({preventScroll:true})};document.startViewTransition&&!ruhig.matches?document.startViewTransition(t):t()}
   if(x=='mehr'){const d=b.nextElementSibling;d.hidden=!d.hidden;b.ariaExpanded=!d.hidden;b.dataset.t??=b.textContent;b.textContent=d.hidden?b.dataset.t:'Weniger zeigen'}
-  if(x=='lang'){r.auf=!r.auf;if(r.auf){b.ariaBusy=true;const P=await grund;let i=P.length-1;while(P[i]>r.o.p)i--;try{const T=await hol(`t/${i}.json`);s.querySelector('.z').innerHTML=lang(T[r.o.p-P[i]],r.x)}catch{r.auf=false;melde('Die lange Fassung ließ sich nicht laden')}b.ariaBusy=false}else s.querySelector('.z').innerHTML=zitat(r.x);b.textContent=r.auf?'Kürzer':'Im Zusammenhang';b.ariaExpanded=r.auf;if(!r.auf)s.scrollIntoView({block:'nearest'})}
-  if(x=='merk'){const da=merk.some(k=>k.id==r.id);merk=da?merk.filter(k=>k.id!=r.id):[...merk,r.m];lag('merk',merk);b.ariaPressed=!da;b.textContent=da?'Merken':'Gemerkt';melde(da?'Von der Merkliste genommen':'Gemerkt');mz()}
-  if(x=='kopie')kopie(b,zitiere(r.m));if(x=='allekopie')kopie(b,merk.map(zitiere).join('\n\n'));
+  if(x=='merk'){const da=merk.some(k=>k.id==r.id);merk=da?merk.filter(k=>k.id!=r.id):[...merk,r];lag('merk',merk);b.ariaPressed=!da;b.textContent=da?'Merken':'Gemerkt';melde(da?'Von der Merkliste genommen':'Gemerkt');mz()}
+  if(x=='kopie')kopie(b,zitiere(r));if(x=='allekopie')kopie(b,merk.map(zitiere).join('\n\n'));
 });
-document.addEventListener('change',e=>{const t=e.target;if(t.id=='vviel')vaeter();if(t.id=='nurk'){ort.k=t.checked;ort.jh=0;vers();$('#nurk')?.focus({preventScroll:true})}if(t.id=='og'){opt.g=t.checked;wende()}if(t.id=='oz'){opt.n=t.checked;wende()}if(t.name=='ot'){opt.t=t.value;wende()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id=='vviel')vaeter();if(t.id=='nurk'){ort.k=t.checked;ort.jh=0;ort.la===null?stimme():baum()}if(t.id=='og'){opt.g=t.checked;wende()}if(t.id=='oz'){opt.n=t.checked;wende()}if(t.name=='ot'){opt.t=t.value;wende()}});
 document.addEventListener('submit',e=>{if(e.target.id=='sf'){e.preventDefault();const q=$('#q2').value,a=adresse(q);$('#q2').blur();gehe(a&&a[1]?url(...a):new URL('suche/?q='+encodeURIComponent(q.trim()),ROOT))}if(e.target.id=='vf'){e.preventDefault();vsuche()}});
 document.addEventListener('keydown',e=>{
-  if(e.target.matches('input,select,textarea')||e.altKey||$('#geh').open)return;
+  if(e.target.matches('input:not([type=checkbox]),select,textarea')||e.altKey||$('#geh').open)return;
   if(e.key=='/'||(e.metaKey||e.ctrlKey)&&e.key=='k'){e.preventDefault();return oeffne()}if(e.metaKey||e.ctrlKey)return;
-  if(!ort?.v)return;
-  if(e.key=='ArrowRight'||e.key=='ArrowLeft'){const a=$$('#stim .kopf .pf')[e.key=='ArrowRight'?1:0];if(a?.href){e.preventDefault();gehe(a.href,'ersetze')}}
-  if(e.key=='Escape'&&!$('#dar').matches(':popover-open'))schliess();
+  const S=$('.vers-auf #stim,.werk-auf #werk');if(!S||$('#dar').matches(':popover-open'))return;const liest=S.classList.contains('liest');
+  if(e.key=='ArrowRight'||e.key=='ArrowLeft'){const a=S.querySelectorAll(liest?'.bar .pf':'.bk .pf')[e.key=='ArrowRight'?1:0];if(a?.href){e.preventDefault();a.click()}}
+  if(e.key=='Escape')(liest&&S.querySelector('.bar a')||S.querySelector('.bk a')).click();
 });
-eng.addEventListener('change',wende);
-mz();const a0=ohne(steht)==ROOT.href&&alt(location.hash);if(a0)location.replace(a0);else{aufbau();if(+location.hash.slice(1))html.classList.add('vers-auf');zustand(true)}
+eng.addEventListener('change',wende);breit.addEventListener('change',()=>{if($('.werk-auf')){werk()}});
+mz();const a0=ohne(steht)==ROOT.href&&alt(location.hash);if(a0)location.replace(a0);else{aufbau();if(ort&&+location.hash.slice(1))html.classList.add('vers-auf');zustand(true)}
 if('serviceWorker'in navigator&&(location.protocol=='https:'||location.hostname=='localhost'))addEventListener('load',()=>navigator.serviceWorker.register(new URL('sw.js',ROOT)).catch(()=>{}));
 }

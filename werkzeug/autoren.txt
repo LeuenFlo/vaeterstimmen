@@ -159,3 +159,11 @@ Eusebius von Nikomedien|341|g|Bischof, Fürsprecher des Arius
 Didymus der Blinde|398|g|Lehrer in Alexandria
 Boethius|524|l|Philosoph und Staatsmann
 Bardesanes|222|s|Dichter und Philosoph in Edessa
+Julius Africanus|240|g|Chronist, Jerusalem und Emmaus
+Melito von Sardes|180|g|Bischof in Kleinasien
+Minucius Felix|250|l|Anwalt in Rom, Apologet
+Papst Innozenz I|417|l|Bischof von Rom
+Petrus von Alexandria|311|g|Bischof von Alexandria, Märtyrer
+Quadratus von Athen|130|g|Apologet
+Synode von Ankyra|314|g|Beschlüsse einer Bischofsversammlung
+Theophilus von Alexandria|412|g|Bischof von Alexandria

@@ -16,7 +16,10 @@ Gesammelt am 28. Dezember 2026. Rechts steht, was die Seite daraus macht.
 - Der Lesetext steht allein, am Rand liegt je Stimme ein Punkt.
 - Ein Vers öffnet direkt seinen Überblick. Der Vers gleitet an seinen Platz, dieselben Punkte wandern auf ihre Jahrhunderte (gut 0,6 s).
 - Zurück bewegt sich nichts: Der Vers erscheint zuerst, der Text ringsum folgt.
-- Gekürzte Stimmen tragen sichtbar „Weiterlesen“. Kurze Stimmen und Verse mit höchstens drei Stimmen sind gleich offen.
+- Drei Schritte: Bibeltext, Vers mit Baum (Jahrhundert, Vater, Werk), eine Stimme im ganzen Kapitel. Die Stelle zum Vers ist golden, der Text davor und danach blasser.
+- „Nur Text“ blendet den Baum aus. Am Handy ist der Baum die Übersicht und der Text eine eigene Ansicht.
+- Werke lesen sich im selben Aufbau: links die Kapitel, rechts der Text.
+- Die Startseite passt ohne Scrollen auf einen Bildschirm.
 - Die Seite „Väter“ nutzt dieselbe Zeitleiste: ein Punkt je Vater.
 - Wer am Gerät Bewegung reduziert, bekommt keine Übergänge.
 
