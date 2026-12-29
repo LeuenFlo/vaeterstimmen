@@ -52,7 +52,7 @@ document.addEventListener('click',e=>{
   const u=ziel(a.href);if(!u)return;e.preventDefault();$('#geh').close();
   const kap=/^[^/]+\/\d+\/$/.test(u.pathname.slice(ROOT.pathname.length));if(kap&&!u.search&&steht.search.includes('autor=')&&(a.closest('#ort,.weiter,.nb')))u.search=steht.search;
   if(ohne(u)==ohne(steht)){const n=tiefe(u),j=tiefe(steht);return n<j?hoch(u):gehe(u,n>j||!n&&a.dataset.zu===undefined?'push':'ersetze')}
-  gehe(u,'push',a.closest('.regal,.raster')?a:null);
+  gehe(u,'push',a.closest('.regal,.raster,.spalten')?a:null);
 });
 const vorab=e=>{const a=e.target.closest?.('a[href]');if(!a||navigator.connection?.saveData)return;const u=ziel(a.href);if(u&&ohne(u)!=ohne(steht))holSeite(ohne(u)).catch(()=>{})};
 document.addEventListener('pointerdown',vorab,{passive:true});let warte;document.addEventListener('pointerover',e=>{clearTimeout(warte);if(e.pointerType=='mouse')warte=setTimeout(()=>vorab(e),90)},{passive:true});
@@ -71,7 +71,6 @@ async function zustand(neu){
   await grund;const art=$('#inhalt').dataset.art;
   if(art=='merkliste')return liste();if(art=='suche')return suche();
   if(art=='start'){const l=lag('ort'),w=$('#wl');if(l&&w){const h=l.h[0]=='#'?alt(l.h):l.h;if(h){w.href=h;w.textContent='Weiterlesen bei '+l.n;w.hidden=false}}return}
-  if($('.alle')){const z=steht.hash.length>1&&document.getElementById(steht.hash.slice(1));if(z&&!lagen.has(steht.href))z.scrollIntoView();return}
   if($('#werk'))return werk();
   if(!ort)return;const o=ort,href=steht.href,gilt=()=>ort==o&&steht.href==href,par=new URLSearchParams(steht.search),s=par.get('autor'),au=s in an?an[s]:null,li=(par.get('lies')||'').match(/^(.+)\.(\d+)$/),h=+steht.hash.slice(1)||0,v=o.T.some(x=>x.v==h)?h:0;
   const lade=()=>hol(datei(o)).then(D=>{o.D=D}),oh=hart;hart=false;
