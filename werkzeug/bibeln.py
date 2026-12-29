@@ -1,3 +1,4 @@
+# Setzt die Elberfelder 1905 als festen Text in docs/b/ (nach bauen.py ausführen) und legt alle anderen nach docs/u/.
 # Baut docs/u/<Übersetzung>/<Buch>.json aus fünf gemeinfreien Bibelausgaben. Aufruf in werkzeug/: python3 bibeln.py
 # Quellen (nach werkzeug/quellen/bibeln/ laden):
 #   https://raw.githubusercontent.com/scrollmapper/bible_databases/master/formats/json/{GerMenge,GerElb1905,GerZurcher,VulgClementine}.json
@@ -51,10 +52,16 @@ def rein(t):
   t=re.sub(r'\s+–$','',t);t=re.sub(r'\s+([.,;:!?])',r'\1',t);return re.sub(r'\s+',' ',t).strip()
 out='../docs/u/';B=json.load(open('../docs/buecher.json'))
 A={}
-for n,D in(('menge',M),('elberfelder',E),('luther',LU),('zuercher',Z),('vulgata',V)):
-  os.makedirs(out+n,exist_ok=True);A[n]={k:rein(t) for k,t in D.items()};s=0
+for n,D in(('menge',M),('elberfelder',E),('luther',LU),('zuercher',Z),('vulgata',V),('leonberger',leo)):
+  if n!='elberfelder':os.makedirs(out+n,exist_ok=True)
+  A[n]={k:t if n=='leonberger' else rein(t) for k,t in D.items()};s=0
   for bi,b in enumerate(B):
     L=[[A[n].get((bi,c+1,v+1),'') for v in range(x[0])] for c,x in enumerate(b['c'])]
     zu=[k for k in A[n] if k[0]==bi and A[n][k] and (k[1]>len(b['c']) or k[2]>b['c'][k[1]-1][0])];assert not zu,(n,zu)
-    j='[\n'+',\n'.join(json.dumps(x,ensure_ascii=False,separators=(',',':')) for x in L)+'\n]\n';open(f'{out}{n}/{b["s"]}.json','w').write(j);s+=len(j.encode())
+    j='[\n'+',\n'.join(json.dumps(x,ensure_ascii=False,separators=(',',':')) for x in L)+'\n]\n';s+=len(j.encode())
+    if n!='elberfelder':open(f'{out}{n}/{b["s"]}.json','w').write(j);continue
+    # Standard: Text direkt in docs/b/
+    f=f'../docs/b/{b["s"]}.json';R=json.load(open(f))
+    for x in R:x['t']=L[x['c']-1][x['v']-1]
+    open(f,'w').write('[\n'+',\n'.join(json.dumps(x,ensure_ascii=False,separators=(',',':')) for x in R)+'\n]\n')
   fehlt=[k for k in leo if leo[k] and not A[n].get(k)];assert not fehlt,(n,fehlt);print(n,s//1024,'KB')

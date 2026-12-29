@@ -19,14 +19,14 @@ const melde=t=>{$('#melde').textContent=t};
 /* Feste Teile: Gehe-zu-Dialog, Meldungen */
 document.body.insertAdjacentHTML('beforeend',`<div id="melde" class="sr" role="status"></div><div id="buehne" aria-hidden="true" inert></div>
 <dialog id="geh" aria-label="Stelle, Wort oder Vater suchen"><form method="dialog"><label class="sr" for="q">Stelle, Wort oder Vater</label><input id="q" type="search" placeholder="Röm 8,28, Weinstock, Augustinus …" autocomplete="off" spellcheck="false" enterkeyhint="go"><button value="zu" aria-label="Schließen" type="button" data-x="zu">Schließen</button></form><div id="vor"></div></dialog>`);
-const GR=[17,19,21,23,26,30],grad=()=>GR.indexOf(parseInt(opt.gr)||(eng.matches?19:21)),UE={'':'Leonberger Bibel',zuercher:'Zürcher Bibel 1931',menge:'Menge-Bibel 1939',luther:'Lutherbibel 1912',elberfelder:'Elberfelder Bibel 1905',vulgata:'Vulgata Clementina'},SPL={vulgata:'la'};
+const GR=[17,19,21,23,26,30],grad=()=>GR.indexOf(parseInt(opt.gr)||(eng.matches?19:21)),UE={'':'Elberfelder Bibel 1905',leonberger:'Leonberger Bibel',zuercher:'Zürcher Bibel 1931',menge:'Menge-Bibel 1939',luther:'Lutherbibel 1912',vulgata:'Vulgata Clementina'},SPL={vulgata:'la'};
 if(!(opt.u in UE))opt.u='';delete opt.n;
 const wende=()=>{html.classList.toggle('gk',opt.g);html.classList.toggle('ueb',!!opt.u);opt.t?html.dataset.theme=opt.t:delete html.dataset.theme;opt.gr?html.style.setProperty('--gr',opt.gr):html.style.removeProperty('--gr');lag('opt',opt);einst()};
 /* Einstellungen: eine eigene Seite, jede Änderung gilt sofort */
 function einst(){
   if(!$('#gz'))return;const i=grad();$('#gz').textContent=GR[i]+'';$('[data-d="-1"]').disabled=i==0;$('[data-d="1"]').disabled=i==GR.length-1;$('#og').checked=opt.g;$$('[name=ot]').forEach(r=>r.checked=r.value==opt.t);$$('[name=ou]').forEach(r=>r.checked=r.value==opt.u);$$('.prob [data-u]').forEach(q=>q.classList.toggle('an',q.dataset.u==opt.u));
 }
-// Gewählte Übersetzung in den Lesetext setzen. Ohne Verbindung bleibt die Leonberger stehen.
+// Gewählte Übersetzung in den Lesetext setzen. Ohne Verbindung bleibt die Elberfelder stehen.
 async function uebers(o){
   if(o.u===opt.u)return;const u=opt.u,F=$('.fl');let U=null;if(u)try{U=(await hol(`u/${u}/${B[o.b].s}.json`))[o.c-1]}catch{melde('Die gewählte Übersetzung ließ sich nicht laden.')}
   if(ort!=o)return;o.u=u;
