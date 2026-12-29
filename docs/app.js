@@ -19,17 +19,17 @@ const melde=t=>{$('#melde').textContent=t};
 /* Feste Teile: Gehe-zu-Dialog, Meldungen */
 document.body.insertAdjacentHTML('beforeend',`<div id="melde" class="sr" role="status"></div><div id="buehne" aria-hidden="true" inert></div>
 <dialog id="geh" aria-label="Stelle, Wort oder Vater suchen"><form method="dialog"><label class="sr" for="q">Stelle, Wort oder Vater</label><input id="q" type="search" placeholder="Röm 8,28 oder Weinstock …" autocomplete="off" spellcheck="false" enterkeyhint="go"><button value="zu" aria-label="Schließen" type="button" data-x="zu">Schließen</button></form><div id="vor"></div></dialog>`);
-const GR=[17,19,21,23,26,30],grad=()=>GR.indexOf(parseInt(opt.gr)||(eng.matches?19:21)),UE={'':'Leonberger Bibel',zuercher:'Zürcher Bibel 1931',menge:'Menge-Bibel 1939',luther:'Lutherbibel 1912',elberfelder:'Elberfelder Bibel 1905',vulgata:'Vulgata Clementina',sblgnt:'Greek New Testament (SBL)'},SPL={vulgata:'la',sblgnt:'grc'};
+const GR=[17,19,21,23,26,30],grad=()=>GR.indexOf(parseInt(opt.gr)||(eng.matches?19:21)),UE={'':'Leonberger Bibel',zuercher:'Zürcher Bibel 1931',menge:'Menge-Bibel 1939',luther:'Lutherbibel 1912',elberfelder:'Elberfelder Bibel 1905',vulgata:'Vulgata Clementina'},SPL={vulgata:'la'};
 if(!(opt.u in UE))opt.u='';delete opt.n;
-const wende=()=>{html.classList.toggle('gk',opt.g&&opt.u!='sblgnt');html.classList.toggle('ueb',!!opt.u);opt.t?html.dataset.theme=opt.t:delete html.dataset.theme;opt.gr?html.style.setProperty('--gr',opt.gr):html.style.removeProperty('--gr');lag('opt',opt);einst()};
+const wende=()=>{html.classList.toggle('gk',opt.g);html.classList.toggle('ueb',!!opt.u);opt.t?html.dataset.theme=opt.t:delete html.dataset.theme;opt.gr?html.style.setProperty('--gr',opt.gr):html.style.removeProperty('--gr');lag('opt',opt);einst()};
 /* Einstellungen: eine eigene Seite, jede Änderung gilt sofort */
 async function einst(){
-  if(!$('#gz'))return;const i=grad();$('#gz').textContent=GR[i]+'';$('[data-d="-1"]').disabled=i==0;$('[data-d="1"]').disabled=i==GR.length-1;$('#og').checked=opt.g||opt.u=='sblgnt';$('#og').disabled=opt.u=='sblgnt';$$('[name=ot]').forEach(r=>r.checked=r.value==opt.t);$$('[name=ou]').forEach(r=>r.checked=r.value==opt.u);
-  const u=opt.u,p=$('#pr');try{const t=u=='sblgnt'?$('.re2 .gk').textContent:u?(await hol(`u/${u}/hebr.json`))[10][0]:p.dataset.t;if(u==opt.u){p.textContent=t;p.lang=SPL[u]||'de'}}catch{p.textContent='Diese Übersetzung ließ sich nicht laden. Prüfe die Verbindung.'}
+  if(!$('#gz'))return;const i=grad();$('#gz').textContent=GR[i]+'';$('[data-d="-1"]').disabled=i==0;$('[data-d="1"]').disabled=i==GR.length-1;$('#og').checked=opt.g;$$('[name=ot]').forEach(r=>r.checked=r.value==opt.t);$$('[name=ou]').forEach(r=>r.checked=r.value==opt.u);
+  const u=opt.u,p=$('#pr');try{const t=u?(await hol(`u/${u}/hebr.json`))[10][0]:p.dataset.t;if(u==opt.u){p.textContent=t;p.lang=SPL[u]||'de'}}catch{p.textContent='Diese Übersetzung ließ sich nicht laden. Prüfe die Verbindung.'}
 }
 // Gewählte Übersetzung in den Lesetext setzen. Ohne Verbindung bleibt die Leonberger stehen.
 async function uebers(o){
-  if(o.u===opt.u)return;const u=opt.u,F=$('.fl');let U=null;if(u=='sblgnt'){U=[];o.T.forEach(x=>U[x.v-1]=x.g)}else if(u)try{U=(await hol(`u/${u}/${B[o.b].s}.json`))[o.c-1]}catch{melde('Die gewählte Übersetzung ließ sich nicht laden.')}
+  if(o.u===opt.u)return;const u=opt.u,F=$('.fl');let U=null;if(u)try{U=(await hol(`u/${u}/${B[o.b].s}.json`))[o.c-1]}catch{melde('Die gewählte Übersetzung ließ sich nicht laden.')}
   if(ort!=o)return;o.u=u;
   if(U)o.T.forEach(x=>{const e=vEl(x.v),t=U[x.v-1]||'',n=document.createElement(t?'span':'em');if(t)n.className='t';x.t=n.textContent=t||'In dieser Ausgabe steht dieser Vers nicht für sich.';e.querySelector('.t,em').replaceWith(n);e.classList.toggle('w',dicht(x))});
   F.dataset.u=u;F.lang=U&&SPL[u]||'de';const q=$('.ueq a');if(q)q.textContent=U||!u?UE[u]:UE[''];
@@ -288,7 +288,7 @@ async function suche(){
   const my=lauf,q=(new URLSearchParams(steht.search).get('q')||'').trim(),lo=q.toLowerCase(),e=$('#erg');wort=q;$('#q2').value=q;
   if(q.length<3){e.innerHTML='<p>Gib mindestens drei Buchstaben ein, zum Beispiel Weinstock.</p>';return}
   const au=A.filter(a=>glatt(a.n).includes(glatt(q))).slice(0,9),ak=au.length?`<h2>Väter</h2><div class="az">${au.map(a=>`<a href="../autor/${a.s}/"><b><i class="pt ${sp(a.l)}"></i>${E(a.n)}</b><span>${ueber(a)}</span></a>`).join('')}</div>`:'';
-  e.innerHTML=ak+'<div class="skel"><i></i><i></i><i></i></div>';let T;try{T=await Promise.all(B.map(b=>hol(`b/${b.s}.json`)));if(opt.u=='sblgnt')T=T.map(L=>L.map(x=>({...x,t:x.g})));else if(opt.u){const U=await Promise.all(B.map(b=>hol(`u/${opt.u}/${b.s}.json`)));T=T.map((L,b)=>L.map(x=>({...x,t:U[b][x.c-1][x.v-1]||''})))}}catch{if(my==lauf)e.innerHTML=ak+'<p>Der Bibeltext ließ sich nicht laden. Prüfe die Verbindung.</p>';return}if(my!=lauf)return;
+  e.innerHTML=ak+'<div class="skel"><i></i><i></i><i></i></div>';let T;try{T=await Promise.all(B.map(b=>hol(`b/${b.s}.json`)));if(opt.u){const U=await Promise.all(B.map(b=>hol(`u/${opt.u}/${b.s}.json`)));T=T.map((L,b)=>L.map(x=>({...x,t:U[b][x.c-1][x.v-1]||''})))}}catch{if(my==lauf)e.innerHTML=ak+'<p>Der Bibeltext ließ sich nicht laden. Prüfe die Verbindung.</p>';return}if(my!=lauf)return;
   const R=[];T.forEach((L,b)=>L.forEach(x=>{const i=x.t.toLowerCase().indexOf(lo);if(i>=0||x.g.toLowerCase().includes(lo))R.push([b,x,i])}));const bu=ort?ort.b:R[0]?R[0][0]:0;
   const zeile=([b,x,i])=>`<a class="top weit" href="${url(b,x.c,x.v)}"><span class="n${st(x.a)}">${kurz(b,x.c,x.v)}</span><span>${i<0?E(x.t):E(x.t.slice(0,i))+'<mark>'+E(x.t.slice(i,i+q.length))+'</mark>'+E(x.t.slice(i+q.length))}</span></a>`;
   e.innerHTML=ak+`<h2>${zahl(R.length,'Vers','Verse')} im Neuen Testament</h2>${R.slice(0,60).map(zeile).join('')}${R.length>60?`<button class="mehr" data-x="mehr">Alle ${R.length} zeigen</button><div class="rest" hidden>${R.slice(60).map(zeile).join('')}</div>`:''}<h2>Bei den Vätern</h2><form id="vf"><label for="sb">Stimmen zu</label><select id="sb">${B.map((b,i)=>`<option value="${i}"${i==bu?' selected':''}>${E(b.n)}</option>`).join('')}</select><button>Durchsuchen</button></form><div id="ve"></div>`;melde(zahl(R.length,'Vers','Verse')+' gefunden');
