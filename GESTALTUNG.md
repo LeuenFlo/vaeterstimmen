@@ -5,13 +5,22 @@ Gesammelt am 28. Dezember 2026. Rechts steht, was die Seite daraus macht.
 | Richtlinie | Umsetzung |
 | --- | --- |
 | [Core Web Vitals](https://web.dev/articles/defining-core-web-vitals-thresholds): LCP bis 2,5 s, INP bis 200 ms, CLS bis 0,1 | Jedes Kapitel ist fertiges HTML, Stimmen laden danach |
-| [WCAG 2.2](https://www.w3.org/WAI/standards-guidelines/wcag/new-in-22/): Ziele ab 24 × 24 px, sichtbarer Fokus, Ziehen nie als einziger Weg | Ziele meist 44 px, Blatt am Handy per Ziehen, Tippen oder Taste |
+| [WCAG 2.2](https://www.w3.org/WAI/standards-guidelines/wcag/new-in-22/): Ziele ab 24 × 24 px, sichtbarer Fokus, Ziehen nie als einziger Weg | Ziele meist 44 px, nichts muss gezogen werden |
 | [Apple Design Tips](https://developer.apple.com/design/tips): Ziele ab 44 × 44 pt | Hauptmenü unten am Handy, in Daumennähe |
 | [Web Interface Guidelines](https://github.com/vercel-labs/web-interface-guidelines): Zustand in der Adresse, echte Links, wenig und abbrechbare Bewegung | Vers und Autor stehen in der Adresse, Bewegung nur als Antwort auf eine Handlung |
 | [Dark Mode, Nielsen Norman Group](https://www.nngroup.com/topic/readability/): Nutzer denken dabei ans System | Folgt dem System, lässt sich aber umstellen |
 | [CSS Wrapped 2026](https://chrome.dev/css-wrapped-2026/) | View Transitions, Popover, `:has()`, `light-dark()`, `text-wrap: pretty` |
 
-Vorbilder: Sefaria (Vers antippen, Kommentar daneben), NeuBible (Ruhe und Typografie), Reader's Bibles (Text ohne Ablenkung).
+## Leiser Rand
+
+- Der Lesetext steht allein, am Rand liegt je Stimme ein Punkt.
+- Ein Vers öffnet direkt seinen Überblick. Der Vers gleitet an seinen Platz, dieselben Punkte wandern auf ihre Jahrhunderte (gut 0,6 s).
+- Zurück bewegt sich nichts: Der Vers erscheint zuerst, der Text ringsum folgt.
+- Gekürzte Stimmen tragen sichtbar „Weiterlesen“. Kurze Stimmen und Verse mit höchstens drei Stimmen sind gleich offen.
+- Die Seite „Väter“ nutzt dieselbe Zeitleiste: ein Punkt je Vater.
+- Wer am Gerät Bewegung reduziert, bekommt keine Übergänge.
+
+Vorbilder: Sefaria (Vers antippen, Kommentare dazu), NeuBible (Ruhe und Typografie), Reader's Bibles (Text ohne Ablenkung).
 
 ## Prüfen
 
