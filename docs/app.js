@@ -38,7 +38,7 @@ async function gehe(u,art='push',stein){
   if(my!=lauf)return;html.classList.remove('laedt');
   const doc=new DOMParser().parseFromString(t,'text/html');
   const tausch=()=>{if(art!='pop')history.pushState(null,'',u);steht=u;document.title=doc.title;$('#ort').innerHTML=doc.querySelector('#ort').innerHTML;$('.re nav').innerHTML=doc.querySelector('.re nav').innerHTML;$('#inhalt').replaceWith(document.adoptNode(doc.querySelector('#inhalt')));$('#home').setAttribute('href',ROOT.href);mz();aufbau();scrollTo(0,art=='pop'?lagen.get(u.href)||0:0);zustand(true)};
-  if(document.startViewTransition&&!ruhig.matches){if(stein)stein.style.viewTransitionName='stein';const vt=document.startViewTransition(tausch);vt.finished.finally(()=>stein&&(stein.style.viewTransitionName=''));vt.ready.catch(()=>{})}else tausch();
+  if(document.startViewTransition&&!ruhig.matches){if(stein)stein.style.viewTransitionName=doc.querySelector('.blatt1')?'blatt':'stein';const vt=document.startViewTransition(tausch);vt.finished.finally(()=>stein&&(stein.style.viewTransitionName=''));vt.ready.catch(()=>{})}else tausch();
   if(art!='pop'){$('#inhalt').focus({preventScroll:true});melde(document.title.replace(/ – Väterstimmen$/,''))}
 }
 let hart=false;addEventListener('popstate',e=>{hart=!!e.hasUAVisualTransition;gehe(location.href,'pop')});
@@ -49,22 +49,18 @@ const hoch=u=>{u=new URL(u,steht);const z=history.state?.z||[],i=z.lastIndexOf(u
 document.addEventListener('click',e=>{
   const a=e.target.closest('a[href]');if(!a||a.dataset.x||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button||a.target||a.classList.contains('sprung'))return;
   if(getSelection().type=='Range'&&a.classList.contains('v'))return e.preventDefault();
-  // Am Handy sind die Steine klein: Tippen zeigt erst das Buch mit großen Kapiteln
-  if(eng.matches&&e.detail&&a.matches('.alles>a')){const b=$(`.alles [data-b="${a.getAttribute('href').split('/').at(-3)}"]`);if(b){e.preventDefault();return b.click()}}
   const u=ziel(a.href);if(!u)return;e.preventDefault();$('#geh').close();
-  const kap=/^[^/]+\/\d+\/$/.test(u.pathname.slice(ROOT.pathname.length));if(kap&&!u.search&&steht.search.includes('autor=')&&(a.closest('#ort')||a.closest('.weiter')))u.search=steht.search;
+  const kap=/^[^/]+\/\d+\/$/.test(u.pathname.slice(ROOT.pathname.length));if(kap&&!u.search&&steht.search.includes('autor=')&&(a.closest('#ort,.weiter,.nb')))u.search=steht.search;
   if(ohne(u)==ohne(steht)){const n=tiefe(u),j=tiefe(steht);return n<j?hoch(u):gehe(u,n>j||!n&&a.dataset.zu===undefined?'push':'ersetze')}
-  gehe(u,'push',a.closest('.mos')?a:null);
+  gehe(u,'push',a.closest('.regal,.raster')?a:null);
 });
 const vorab=e=>{const a=e.target.closest?.('a[href]');if(!a||navigator.connection?.saveData)return;const u=ziel(a.href);if(u&&ohne(u)!=ohne(steht))holSeite(ohne(u)).catch(()=>{})};
 document.addEventListener('pointerdown',vorab,{passive:true});let warte;document.addEventListener('pointerover',e=>{clearTimeout(warte);if(e.pointerType=='mouse')warte=setTimeout(()=>vorab(e),90)},{passive:true});
 
 /* Kapitel: Lesetext und Versüberblick */
 // Steine der Startseite so groß wie möglich, ohne dass man scrollen muss
-const passt=()=>{const m=document.querySelector('.alles');if(!m||m.hidden)return;m.style.removeProperty('--sh');let a=14,z=140;while(z-a>.4){const s=(a+z)/2;m.style.setProperty('--st',s+'px');m.scrollHeight>m.clientHeight+.5?z=s:a=s}const reihen=s=>{m.style.setProperty('--st',s+'px');const y=[...m.children].map(e=>e.offsetTop);return[new Set(y).size,y.filter(q=>q==y.at(-1)).length/y.length]};let[t,l]=reihen(a);if(l*t<.7){const n=t;for(let s=a;s>a*.8&&t==n;s-=.2)[t]=reihen(s);if(t==n)reihen(a)}const g=parseFloat(getComputedStyle(m).rowGap)||0;m.style.setProperty('--sh',(m.clientHeight-g*(t-1))/t-.02+'px')};
-addEventListener('resize',passt);
 function aufbau(){
-  passt();  landen();const l=$('.lesen');ort=null;buch=null;html.classList.remove('vers-auf','werk-auf');
+  landen();const l=$('.lesen');ort=null;buch=null;html.classList.remove('vers-auf','werk-auf');
   if(l)ort={b:+l.dataset.b,c:+l.dataset.c,v:0,autor:null,T:$$('.v').map(e=>({v:+e.dataset.v,a:+e.dataset.a,t:e.querySelector('.t')?.textContent||e.querySelector('em').textContent,g:e.querySelector('.gk')?.textContent||''}))};
 }
 const datei=o=>`v/${B[o.b].s}-${o.c}.json`,vEl=v=>$(`.v[data-v="${v}"]`),kopfH=()=>$('#kopf').offsetHeight;
@@ -85,7 +81,7 @@ async function zustand(neu){
   o.v=v;o.autor=au;if(wechsel||!gleich){o.jh=0;o.k=false;o.x={};o.alle=false}
   const war=o.la??null;o.la=la;o.ln=ln
   lag('ort',{h:url(o.b,o.c,v),n:kurz(o.b,o.c,v)});document.title=(v?kurz(o.b,o.c,v):`${B[o.b].n} ${o.c} mit den Kirchenvätern`)+' – Väterstimmen';
-  html.classList.toggle('vers-auf',!!v);
+  html.classList.toggle('vers-auf',!!v);const vc=$('.vc'),ka=$('.ka1');vc.hidden=!v;vc.textContent=v?'V.\u00a0'+v:'';ka.href=url(o.b,o.c,0,au!==null?'?autor='+s:'');ka.classList.toggle('da',!v);
   if(v){html.classList.add('kennt');lag('kennt',1);wechsel||!gleich?vers():stimme();if(wechsel&&la===null)scrollTo(0,0);else if(war!==null&&la===null&&!breit.matches)scrollTo(0,lagen.get(steht.href)||0)}
   else{zeichne();$('#stim').innerHTML='';if(vor){const z=o.start==vor&&gleich?o.lage:null;scrollTo(0,z??scrollY+vEl(vor).getBoundingClientRect().top-kopfH()-60)}}
   if(bild)fliegen(bild,vor||v);
@@ -276,12 +272,7 @@ async function vsuche(){
   e.innerHTML=`<p class="kl">${zahl(R.length,'Stelle','Stellen')}${R.length>50?', die 50 wichtigsten stehen hier':''}</p>`+R.slice(0,50).map(([c,o,x,t,p,s0,D])=>`<article class="ka"><h3><a class="wer" href="../autor/${A[o.a].s}/"><i class="pt ${sp(A[o.a].l)}"></i>${E(A[o.a].n)}</a></h3><p class="kl">${ueber(A[o.a])}</p>${ein(stueck(o,b,c,x[0],t,p,p+lo.length,url(b,c,x[0],`?lies=${A[o.a].s}.${1+stellen(D,x[0],o.a).get(o.a).findIndex(k=>k.o.i==o.i)}`),x[3],s0))}</article>`).join('');melde(zahl(R.length,'Stelle','Stellen')+' gefunden');
 }
 function liste(){reg={};
-  $('#erg').innerHTML=merk.length?`<p>${zahl(merk.length,'Stelle','Stellen')}, nur in diesem Browser gespeichert.</p><div class="tu"><button data-x="allekopie">Alle kopieren</button></div>`+merk.map(k=>`<article class="ka"><h3 class="wer"><i class="pt ${sp(k.l)}"></i>${E(k.a)}</h3>${ein(k)}</article>`).join(''):`<p>Noch leer. Tippe bei einer Stelle auf „Merken“, dann findest du sie hier wieder.</p><a class="link" href="${ROOT}">Zu den Kapiteln</a>`;
-}
-function vaeter(){
-  const j=$('[data-x=vjh][aria-pressed=true]')?.dataset.j,viel=$('#vviel').checked,L=$$('.va');let n=0;
-  for(const e of L)n+=!(e.hidden=!!j&&e.dataset.j!=j||viel&&e.dataset.z<100);
-  $('#vh').textContent=j||viel?`${j?(j==99?'Ohne Datum':j+'. Jahrhundert')+': ':''}${n} von ${L.length} Stimmen`:'Jeder Punkt ist eine Stimme, nach Todesjahr. Tippe auf ein Jahrhundert.';melde(n+' Stimmen');if($('.li').getBoundingClientRect().top<0)scrollTo(0,0);
+  $('#erg').innerHTML=merk.length?`<p>${zahl(merk.length,'Stelle','Stellen')}, nur in diesem Browser gespeichert.</p><div class="tu"><button data-x="allekopie">Alle kopieren</button></div>`+merk.map(k=>`<article class="ka"><h3 class="wer"><i class="pt ${sp(k.l)}"></i>${E(k.a)}</h3>${ein(k)}</article>`).join(''):`<p>Noch leer. Tippe bei einer Stelle auf „Merken“, dann findest du sie hier wieder.</p><a class="link" href="${ROOT}">Zu den Büchern</a>`;
 }
 /* Bedienung */
 const zitiere=m=>`${m.x[1]}\n(${m.a}, ${m.o.w}${m.o.k&&m.o.k!=m.o.w?', '+m.o.k:''}, zu ${m.n}. ${m.o.u})`;
@@ -294,19 +285,17 @@ document.addEventListener('click',async e=>{
   if(x=='gr'){const i=GR.indexOf(parseInt(opt.gr)||(eng.matches?19:21))+ +b.dataset.d;if(GR[i]){opt.gr=GR[i]+'px';wende()}}
   if(x=='druck'){$('#dar').hidePopover?.();print()}
   if(x=='nochmal')zustand();
-  if(x=='vjh'){b.ariaPressed=b.ariaPressed!='true';$$('[data-x=vjh]').forEach(k=>k!=b&&(k.ariaPressed=false));vaeter()}
   if(x=='jh'){const j=+b.dataset.j;ort.jh=ort.jh==j?0:j;landen();ort.la===null?stimme():baum()}
   if(x=='werke'){ort.alle=!ort.alle;ort.x={};baum();$('[data-x=werke]')?.focus({preventScroll:true})}
   if(x=='vater'){const a=+b.dataset.r;if(breit.matches&&ort.la!==a)gehe(vurl(ort.v,a),ort.la===null?'push':'ersetze');else{ort.x[a]=b.ariaExpanded!='true';if(ort.alle){ort.alle=false;ort.x={[a]:false}}baum()}}
   if(x=='mehrk'){ort.x['m'+b.dataset.a]=1;baum()}
   if(x=='ruhe'){const n=!lag('ruhe');lag('ruhe',n);b.closest('.vers').classList.toggle('solo',n);b.textContent=n?ort?'Baum zeigen':'Kapitel zeigen':'Nur Text'}
   if(x=='tab'){$$('[data-x=tab]').forEach(t=>{const da=t==b;t.ariaPressed=da;$('#'+t.dataset.t).hidden=!da})}
-  if(x=='bb'||x=='bz'){const t=()=>{$('.alles').hidden=x=='bb';$$('.kb').forEach(k=>k.hidden=k.dataset.b!=b.dataset.b);(x=='bb'?$('.kb:not([hidden]) a'):$('.alles button')).focus({preventScroll:true});passt()};document.startViewTransition&&!ruhig.matches?document.startViewTransition(t):t()}
   if(x=='mehr'){const d=b.nextElementSibling;d.hidden=!d.hidden;b.ariaExpanded=!d.hidden;b.dataset.t??=b.textContent;b.textContent=d.hidden?b.dataset.t:'Weniger zeigen'}
   if(x=='merk'){const da=merk.some(k=>k.id==r.id);merk=da?merk.filter(k=>k.id!=r.id):[...merk,r];lag('merk',merk);b.ariaPressed=!da;b.textContent=da?'Merken':'Gemerkt';melde(da?'Von der Merkliste genommen':'Gemerkt');mz()}
   if(x=='kopie')kopie(b,zitiere(r));if(x=='allekopie')kopie(b,merk.map(zitiere).join('\n\n'));
 });
-document.addEventListener('change',e=>{const t=e.target;if(t.id=='vviel')vaeter();if(t.id=='nurk'){ort.k=t.checked;ort.jh=0;ort.la===null?stimme():baum()}if(t.id=='og'){opt.g=t.checked;wende()}if(t.id=='oz'){opt.n=t.checked;wende()}if(t.name=='ot'){opt.t=t.value;wende()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id=='nurk'){ort.k=t.checked;ort.jh=0;ort.la===null?stimme():baum()}if(t.id=='og'){opt.g=t.checked;wende()}if(t.id=='oz'){opt.n=t.checked;wende()}if(t.name=='ot'){opt.t=t.value;wende()}});
 document.addEventListener('submit',e=>{if(e.target.id=='sf'){e.preventDefault();const q=$('#q2').value,a=adresse(q);$('#q2').blur();gehe(a&&a[1]?url(...a):new URL('suche/?q='+encodeURIComponent(q.trim()),ROOT))}if(e.target.id=='vf'){e.preventDefault();vsuche()}});
 document.addEventListener('keydown',e=>{
   if(e.target.matches('input:not([type=checkbox]),select,textarea')||e.altKey||$('#geh').open)return;

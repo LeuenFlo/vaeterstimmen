@@ -19,8 +19,11 @@ Gesammelt am 28. Dezember 2026. Rechts steht, was die Seite daraus macht.
 - Drei Schritte: Bibeltext, Vers mit Baum (Jahrhundert, Vater, Werk), eine Stimme im ganzen Kapitel. Die Stelle zum Vers ist golden, der Text davor und danach blasser.
 - „Nur Text“ blendet den Baum aus. Am Handy ist der Baum die Übersicht und der Text eine eigene Ansicht.
 - Werke lesen sich im selben Aufbau: links die Kapitel, rechts der Text.
-- Die Startseite zeigt alle 260 Kapitel als Mosaik. Die Steine werden so groß, dass alles ohne Scrollen passt. Am Handy öffnet ein Tipp zuerst das Buch mit großen Kapiteln.
-- Die Seite „Väter“ nutzt dieselbe Zeitleiste: ein Punkt je Vater.
+- Die Startseite ist ein Regal: 27 gleiche Felder in zwei Reihen, am Handy zwei Spalten. Es füllt genau einen Bildschirm.
+- Ein Buch wächst beim Antippen zur Seite mit einem Feld je Kapitel. Bücher mit nur einem Kapitel öffnen direkt den Text.
+- Die Seite „Väter“ ist dasselbe Regal mit neun Feldern, eines je Jahrhundert, dahinter je Vater ein Feld.
+- Der Kopf ist der Pfad: Buch, Kapitel, Vers. Jedes Feld führt eine Ebene zurück.
+- Links und rechts vom Text liegen das vorige und das nächste Kapitel, am Handy als Pfeile im Kopf.
 - Wer am Gerät Bewegung reduziert, bekommt keine Übergänge.
 
 Vorbilder: Sefaria (Vers antippen, Kommentare dazu), NeuBible (Ruhe und Typografie), Reader's Bibles (Text ohne Ablenkung).
@@ -33,4 +36,4 @@ Vorbilder: Sefaria (Vers antippen, Kommentare dazu), NeuBible (Ruhe und Typograf
 
 ## Eigener Stil
 
-Das Mosaik ist das eine auffällige Element, alles andere bleibt still. Ein Stein steht immer für etwas: ein Kapitel, einen Vers oder einen Autor. Farben: Glas, Lapis und Gold. Schriften: Marcellus nach römischen Inschriften, Gentium für deutschen und griechischen Lesetext, Instrument Sans für die Bedienung.
+Linien teilen die Fläche, sonst nichts: keine Karten, keine Schatten, keine runden Ecken. Dunkle Linien trennen Bereiche, helle trennen Einträge. Ein Punkt steht immer für einen Autor, Gold immer für „hier bist du“. Farben: Glas, Lapis und Gold. Schriften: Marcellus nach römischen Inschriften, Gentium für deutschen und griechischen Lesetext, Instrument Sans für die Bedienung.
