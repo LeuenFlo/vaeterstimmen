@@ -24,7 +24,7 @@ if(!(opt.u in UE))opt.u='';delete opt.n;
 const wende=()=>{html.classList.toggle('gk',opt.g);html.classList.toggle('ueb',!!opt.u);opt.t?html.dataset.theme=opt.t:delete html.dataset.theme;opt.gr?html.style.setProperty('--gr',opt.gr):html.style.removeProperty('--gr');lag('opt',opt);einst()};
 /* Einstellungen: eine eigene Seite, jede Änderung gilt sofort */
 function einst(){
-  if(!$('#gz'))return;const i=grad();$('#gz').textContent=GR[i]+'';$('[data-d="-1"]').disabled=i==0;$('[data-d="1"]').disabled=i==GR.length-1;$('#og').checked=opt.g;$$('[name=ot]').forEach(r=>r.checked=r.value==opt.t);$$('[name=ou]').forEach(r=>r.checked=r.value==opt.u);
+  if(!$('#gz'))return;const i=grad();$('#gz').textContent=GR[i]+'';$('[data-d="-1"]').disabled=i==0;$('[data-d="1"]').disabled=i==GR.length-1;$('#og').checked=opt.g;$$('[name=ot]').forEach(r=>r.checked=r.value==opt.t);$$('[name=ou]').forEach(r=>r.checked=r.value==opt.u);$$('.prob blockquote').forEach(q=>q.classList.toggle('an',q.dataset.u==opt.u));
 }
 // Gewählte Übersetzung in den Lesetext setzen. Ohne Verbindung bleibt die Leonberger stehen.
 async function uebers(o){
