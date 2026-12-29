@@ -6,7 +6,7 @@ const B=lies('buecher.json'),A=lies('autoren.json'),K=B.flatMap((b,i)=>b.c.map((
 const v=crypto.createHash('sha1').update(['app.js','stil.css','sw.js','autoren.json','buecher.json'].map(f=>fs.readFileSync(D+f)).join('')).digest('hex').slice(0,8);
 const zahl=(n,a,b)=>n.toLocaleString('de-CH')+'\u00a0'+(n==1?a:b);
 const sp=l=>l=='g'||l=='l'?l:'o',SPR={g:'Griechisch',l:'Lateinisch',s:'Syrisch',k:'Koptisch',a:'Armenisch'},um=a=>a.y?'†\u00a0um\u00a0'+a.y:'',ueber=a=>[E(a.d),um(a)].filter(Boolean).join(', ');
-const ico={suche:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/>',merk:'<path d="M6 3.5h12V21l-6-4.6L6 21z"/>',autoren:'<circle cx="9" cy="8" r="4"/><path d="M2 20.5C2.6 16 5.3 14 9 14s6.4 2 7 6.5M16 4.4a4 4 0 0 1 0 7.2M18.5 14.6c2 .9 3.2 2.9 3.5 5.9"/>',mosaik:'<path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/>'},I=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ico[n]}</svg>`;
+const ico={suche:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/>',zur:'<path d="M20 12H4.500M11 5.500 4.500 12l6.500 6.500"/>',merk:'<path d="M6 3.5h12V21l-6-4.6L6 21z"/>',autoren:'<circle cx="9" cy="8" r="4"/><path d="M2 20.5C2.6 16 5.3 14 9 14s6.4 2 7 6.5M16 4.4a4 4 0 0 1 0 7.2M18.5 14.6c2 .9 3.2 2.9 3.5 5.9"/>',mosaik:'<path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/>'},I=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ico[n]}</svg>`;
 function seite(ziel,{titel,text,haupt,ort='',art='',index=true,daten=''}){
   const t=ziel.split('/').filter(Boolean).length,r=t?'../'.repeat(t):'./',an=x=>art==x?' aria-current="page"':'';
   const h=`<!DOCTYPE html>
@@ -27,7 +27,8 @@ ${index?`<link rel="canonical" href="${WEB}${ziel}">`:'<meta name="robots" conte
   fs.mkdirSync(D+ziel,{recursive:true});fs.writeFileSync(D+ziel+'index.html',h);
 }
 // Pfad im Kopf: jede Ebene ist ein Feld, das letzte ist die aktuelle Seite
-const pfad=(...L)=>L.map(([t,u,k])=>{const n=`<span class="la">${E(t)}</span><span class="hy">${E(k||t)}</span>`;return u?`<a href="${u}">${n}</a>`:`<span class="da" aria-current="page">${n}</span>`}).join('');
+const zur=(u,t)=>`<a class="zur" href="${u}" aria-label="Zurück">${I('zur')}</a><span class="tit">${E(t)}</span>`;
+const pfad=(...L)=>zur(L.length>1?L.at(-2)[1]:'../',L.at(-1)[0])+L.map(([t,u])=>u?`<a class="cr" href="${u}">${E(t)}</a>`:`<span class="cr da" aria-current="page">${E(t)}</span>`).join('');
 // Regal: zwei Reihen gleicher Felder, am Handy zwei Spalten
 const regal=(L,t,name,feld)=>`<nav class="regal" aria-label="${name}">${[L.slice(0,t),L.slice(t)].map(R=>`<ul>${R.map(x=>`<li>${feld(x)}</li>`).join('')}</ul>`).join('')}</nav>`;
 const raster=(n,feld)=>{const r=n>9?2:1;return `<div class="raster" style="--s:${Math.ceil(n/r)};--r:${r};--hs:${Math.min(4,n)};--hr:${Math.ceil(n/4)}">${Array.from({length:n},(_,i)=>feld(i)).join('')}</div>`};
@@ -38,7 +39,7 @@ for(const x of [...B.map(b=>b.s),'autoren','autor','merkliste','suche','hinweise
 const schnitt=c=>`im Schnitt ${String(c[1]).replace('.',',')} Stimmen pro Vers`;
 seite('',{titel:'Väterstimmen. Das Neue Testament mit den Kirchenvätern',text:'Das Neue Testament, Vers für Vers mit den Gedanken der Kirchenväter auf Deutsch. Mit griechischem Text, Suche und allen Werken zum Lesen.',art:'start',haupt:`<div class="ganz1 start"><div class="kopfz"><h1>Das Neue Testament mit den Kirchenvätern</h1><p><span class="la">Wähle ein Buch und ein Kapitel, tippe auf einen Vers und lies, was sie dazu sagen.</span><span class="hy">Buch wählen, Vers antippen, Stimmen lesen.</span></p></div>
 ${regal(B,13,'Bücher',b=>`<a href="${b.s}/${b.c.length>1?'':'1/'}" style="--z:${b.n.length}"><span class="za"><span class="sr">Kapitel: </span>${b.c.length}</span><span class="na">${E(b.n)}</span></a>`)}
-<footer><a id="wl" hidden></a><a href="hinweise/">Quellen und Hinweise</a></footer></div>`});
+<footer><a href="hinweise/">Quellen und Hinweise</a></footer></div>`});
 
 // Bücher: ein Feld je Kapitel. Bücher mit einem Kapitel öffnen direkt den Text.
 for(const b of B)if(b.c.length>1)seite(b.s+'/',{titel:`${b.n} mit den Kirchenvätern – Väterstimmen`,text:`${b.n}: alle ${b.c.length} Kapitel, Vers für Vers mit den Gedanken der Kirchenväter auf Deutsch.`,art:'buch',ort:pfad([b.n,'',b.k]),haupt:`<div class="ganz1 blatt1">${titel(E(b.n),'../','alle Bücher')}${raster(b.c.length,i=>`<a href="${i+1}/" title="${schnitt(b.c[i])}"><span class="sr">Kapitel </span>${i+1}</a>`)}</div>`});
@@ -53,7 +54,7 @@ K.forEach(([b,c],i)=>{
   const leer=x=>x.g||(X.k=='Apg'&&c==19)||(X.k=='2Kor'&&c==13)?'In dieser Übersetzung Teil des vorigen Verses.':'Dieser Vers fehlt im griechischen Grundtext dieser Übersetzung.';
   const vers=x=>`<a class="v${x.a>18&&x.a>x.t.length/4?' w':''}" href="#${x.v}" data-v="${x.v}" data-a="${x.a}"><span class="nr"><span class="sr">Vers </span>${x.v}</span><span>${x.t?`<span class="t">${E(x.t)}</span>`:`<em>${leer(x)}</em>`}${x.g?`<span class="gk" lang="grc">${E(x.g)}</span>`:''}</span><span class="dt" role="img" aria-label="${zahl(x.a,'Stimme','Stimmen')}">${'<i></i>'.repeat(x.a)}</span></a>`;
   seite(`${X.s}/${c}/`,{titel:`${X.n} ${c} mit den Kirchenvätern – Väterstimmen`,text:`${X.n} ${c}: ${N.length?zahl(N.length,'Autor','Autoren')+' der alten Kirche zu diesem Kapitel, Vers für Vers auf Deutsch.':'Text deutsch und griechisch.'} ${T[0].t.slice(0,90)} …`,art:'kapitel',daten:`v/${X.s}-${c}.json`,
-  ort:(X.c.length>1?`<a href="../"><span class="la">${E(X.n)}</span><span class="hy">${E(X.k)}</span></a><a class="ka1" href="./">${c}</a>`:`<a class="ka1" href="./"><span class="la">${E(X.n)}</span><span class="hy">${E(X.k)}</span></a>`)+'<span class="vc da" hidden></span>'+li(K[i-1],()=>'‹','pn','Voriges Kapitel')+li(K[i+1],()=>'›','pn','Nächstes Kapitel'),
+  ort:zur(X.c.length>1?'../':'../../',nam([b,c]))+(X.c.length>1?`<a class="cr" href="../">${E(X.n)}</a><a class="cr ka1" href="./">${c}</a>`:`<a class="cr ka1" href="./">${E(X.n)}</a>`)+'<span class="cr vc da" hidden></span><span class="vp"></span>'+li(K[i-1],()=>'‹','pn','Voriges Kapitel')+li(K[i+1],()=>'›','pn','Nächstes Kapitel'),
   haupt:`<div class="lesen" data-b="${b}" data-c="${c}">${seit(K[i-1],'‹','Voriges Kapitel')}<article id="text"><h1>${X.c.length>1?`${E(X.n)} <span class="stein">${c}</span>`:`<span class="stein">${E(X.n)}</span>`}</h1>${N.length?'<p class="hin">Jeder Punkt am Rand ist ein Kirchenvater. Tippe auf einen Vers, um sie alle zu lesen.</p>':''}<div class="nur" id="nur" hidden></div><div class="fl">${T.map(vers).join('')}</div><nav class="weiter" aria-label="Kapitel">${li(K[i-1],k=>`‹ ${E(nam(k))}`,'','Voriges Kapitel')}${li(K[i+1],k=>`${E(nam(k))} ›`,'','Nächstes Kapitel')}</nav>${N.length?`<section id="kap"><h2>Wer hier spricht</h2><div class="namen">${N.slice(0,20).map(([a,n])=>`<a href="?autor=${A[a].s}">${E(A[a].n)}<small>${zahl(n,'Vers','Verse')}</small></a>`).join('')}</div></section>`:''}</article>${seit(K[i+1],'›','Nächstes Kapitel')}<section id="seite" aria-label="Stimmen zum Vers"><div id="stim" class="vers"></div></section></div>`});
 });
 

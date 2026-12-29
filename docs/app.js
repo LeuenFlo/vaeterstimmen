@@ -70,7 +70,7 @@ const autoren=v=>[...new Set(ort.D.filter(o=>o.v.some(x=>x[0]==v)).map(o=>o.a))]
 async function zustand(neu){
   await grund;const art=$('#inhalt').dataset.art;
   if(art=='merkliste')return liste();if(art=='suche')return suche();
-  if(art=='start'){const l=lag('ort'),w=$('#wl');if(l&&w){const h=l.h[0]=='#'?alt(l.h):l.h;if(h){w.href=h;w.textContent='Weiterlesen bei '+l.n;w.hidden=false}}return}
+  if(art=='start')return;
   if($('#werk'))return werk();
   if(!ort)return;const o=ort,href=steht.href,gilt=()=>ort==o&&steht.href==href,par=new URLSearchParams(steht.search),s=par.get('autor'),au=s in an?an[s]:null,li=(par.get('lies')||'').match(/^(.+)\.(\d+)$/),h=+steht.hash.slice(1)||0,v=o.T.some(x=>x.v==h)?h:0;
   const lade=()=>hol(datei(o)).then(D=>{o.D=D}),oh=hart;hart=false;
@@ -81,7 +81,7 @@ async function zustand(neu){
   o.v=v;o.autor=au;if(wechsel||!gleich){o.jh=0;o.x={}}
   const war=o.la??null;o.la=la;o.ln=ln
   lag('ort',{h:url(o.b,o.c,v),n:kurz(o.b,o.c,v)});document.title=(v?kurz(o.b,o.c,v):`${B[o.b].n} ${o.c} mit den Kirchenvätern`)+' – Väterstimmen';
-  html.classList.toggle('vers-auf',!!v);const vc=$('.vc'),ka=$('.ka1');vc.hidden=!v;vc.textContent=v?'V.\u00a0'+v:'';ka.href=url(o.b,o.c,0,au!==null?'?autor='+s:'');ka.classList.toggle('da',!v);
+  html.classList.toggle('vers-auf',!!v);const vc=$('.vc'),ka=$('.ka1');vc.hidden=!v;vc.textContent=v?'V.\u00a0'+v:'';ka.href=url(o.b,o.c,0,au!==null?'?autor='+s:'');ka.classList.toggle('da',!v);kopfzeile(ortName(o.b,o.c,v),v&&(la===null?ka.href:vurl(v)));if(!v)$('.vp').innerHTML='';
   if(v){html.classList.add('kennt');lag('kennt',1);wechsel||!gleich?vers():stimme();if(wechsel&&la===null)scrollTo(0,0);else if(war!==null&&la===null&&!breit.matches)scrollTo(0,lagen.get(steht.href)||0)}
   else{zeichne();$('#stim').innerHTML='';if(vor){const z=o.start==vor&&gleich?o.lage:null;scrollTo(0,z??scrollY+vEl(vor).getBoundingClientRect().top-kopfH()-60)}}
   if(bild)fliegen(bild,vor||v);
@@ -92,6 +92,9 @@ async function zustand(neu){
   try{await lade()}catch{if(gilt()&&v)$('#stim .sc').innerHTML='<p class="leer">Die Stimmen ließen sich nicht laden. Prüfe die Verbindung.</p><button class="mehr" data-x="nochmal">Nochmals laden</button>';return}
   if(gilt()){landen();v?vers():zeichne()}
 }
+// Handy: im Kopf stehen nur ein Pfeil zurück und die Stelle
+const ortName=(b,c,v)=>{const x=B[b],n=x.n.length>12?x.k:x.n;return n+(x.c.length>1?` ${c}`+(v?','+v:''):v?' '+(x.n.length>12?`${c},`:'')+v:'')};
+function kopfzeile(t,u){const z=$('.zur');if(!z)return;z.dataset.h??=z.getAttribute('href');$('.tit').textContent=t;u?z.href=u:z.setAttribute('href',z.dataset.h)}
 function zeichne(){
   const o=ort,n=$('#nur'),h=verse();n.hidden=o.autor===null;$('#text').classList.toggle('gefiltert',!n.hidden);$$('.dt .an').forEach(e=>e.classList.remove('an'));if(n.hidden)return;
   const m=A[o.autor];n.innerHTML=`<span>Nur <a href="${new URL(`autor/${m.s}/`,ROOT)}">${E(m.n)}</a>${h?', '+zahl(h.size,'Vers','Verse'):''}</span><a href="${url(o.b,o.c)}" data-zu>Alle zeigen</a>`;
@@ -173,6 +176,7 @@ function vers(){
   const h=o.nur?verse():null,nb=d=>{for(let v=o.v+d;v>0&&v<=o.T.length;v+=d)if(!h||h.has(v))return v;return 0},pf=(d,t,l)=>{const v=nb(d);return v?`<a class="pf" data-zu href="${vurl(v)}" aria-label="${l}: ${kurz(o.b,o.c,v)}">${t}</a>`:`<span class="pf aus">${t}</span>`},n=o.alleL.length,J=[1,2,3,4,5,6,7,8,99].filter(j=>j>1&&j<99||o.alleL.some(q=>datum(A[q.a])==j)),zu=j=>o.L.filter(q=>datum(A[q.a])==j);
   if(o.nur&&!o.jh)o.jh=datum(A[o.autor]);
   const reihen=J.map(j=>{const L=zu(j);return `<section class="jr" data-j="${j}"><button class="jk" data-x="jh" data-j="${j}" aria-expanded="false" ${L.length?'':'disabled'} aria-label="${jt(j)}, ${zahl(L.length,'Stimme','Stimmen')}"><span>${jt(j)}</span><span class="jp">${L.map(q=>`<i data-i="${q.i}" data-a="${q.a}"></i>`).join('')}</span></button><div class="baum"></div></section>`}).join(''),jn=J.filter(j=>j<99&&zu(j).length).length;
+  $('.vp').innerHTML=pf(-1,'‹','Voriger Vers')+pf(1,'›','Nächster Vers');
   $('#stim').innerHTML=`<aside class="ba"><div class="bk"><a href="${url(o.b,o.c,0,o.autor!==null?'?autor='+A[o.autor].s:'')}">‹ ${E(B[o.b].n)} ${o.c}</a><span>${pf(-1,'‹','Voriger Vers')}${pf(1,'›','Nächster Vers')}</span></div>${o.nur&&n>1?`<div class="kn"><a data-zu href="${url(o.b,o.c,o.v)}">Alle ${n} Stimmen zeigen</a></div>`:''}<nav class="bs jre" aria-label="Stimmen nach Jahrhundert">${reihen}</nav></aside>
 <section class="rt"><div class="vs"><div class="vo"><h1 tabindex="-1">${E(B[o.b].n)} ${o.c},${o.v}</h1><button class="ruhe" data-x="ruhe"></button></div><p class="vt${dicht(x)?' w':''}">${E(x.t)}</p>${x.g?`<p class="gk" lang="grc">${E(x.g)}</p>`:''}<p class="kl anz">${x.a?o.D?o.nur?`Nur ${E(A[o.autor].n)}`:n>1?`${n} Stimmen${jn?` aus ${zahl(jn,'Jahrhundert','Jahrhunderten')}`:''}`:'1 Stimme':'':'Zu diesem Vers gibt es in der Sammlung keine Stimme.'}</p></div><div class="bar"></div><div class="sc"></div></section>`;
   stimme();
@@ -228,13 +232,14 @@ let buch=null;
 const ktitel=(t,i)=>{const m=t.match(/^(?:Kapitel|Kap\.)\s*(\d+)\s*[:.–-]?\s*(.*)$/);return m?[m[1],m[2]||'Kapitel '+m[1]]:[i+1,t||'Text']};
 async function werk(){
   const S=$('#werk'),s=S.dataset.s,par=new URLSearchParams(steht.search),nr=+par.get('werk')||0,kap=+par.get('kap')||0,href=steht.href,gilt=()=>steht.href==href&&S.isConnected,m=A[an[s]];
-  if(!nr){html.classList.remove('werk-auf');S.innerHTML='';buch=null;document.title=m.n+' – Väterstimmen';scrollTo(0,lagen.get(href)||0);return}
+  if(!nr){html.classList.remove('werk-auf');S.innerHTML='';buch=null;kopfzeile(m.n);document.title=m.n+' – Väterstimmen';scrollTo(0,lagen.get(href)||0);return}
   html.classList.add('werk-auf');let W;try{W=await hol(`a/${s}.json`)}catch{if(gilt())S.innerHTML=fehlt;return}if(!gilt())return;
   const w=W[nr-1];if(!w)return gehe(ohne(steht),'ersetze');const N=w[3].length,k=Math.min(N,kap||1),u=(k,n=nr)=>new URL(`autor/${s}/?werk=${n}${k?'&kap='+k:''}`,ROOT).href,liest=!!kap||N==1;
   if(buch!=nr){buch=nr;S.innerHTML=`<aside class="ba"><div class="bk"><a href="${new URL(`autor/${s}/`,ROOT)}">‹ ${E(m.n)}</a></div><div class="wk"><h1 tabindex="-1">${E(w[1])}</h1><p class="kl">${hatUm(m)}</p></div><nav class="bs baum" aria-label="Kapitel">${w[3].map((t,i)=>{const[z,q]=ktitel(t,i);return`<a class="f" data-k="${i+1}" href="${u(i+1)}"><span class="jahr">${z}</span><span class="mi">${E(q)}</span></a>`}).join('')}</nav></aside><section class="rt"><div class="bar"></div><div class="sc"></div></section>`}
   const war=S.classList.contains('liest');S.className='vers buch'+(liest?' liest':'')+(liest&&lag('ruhe')?' solo':'');S.querySelectorAll('.f').forEach(e=>+e.dataset.k==k&&(liest||breit.matches)?e.setAttribute('aria-current','true'):e.removeAttribute('aria-current'));imBaum();document.title=`${w[1]} – ${m.n}`;
   const e=S.querySelector('.sc'),pf=(k,t,l)=>k>0&&k<=N?`<a class="pf" data-zu href="${u(k)}" aria-label="${l}">${t}</a>`:`<span class="pf aus">${t}</span>`,[z,q]=ktitel(w[3][k-1],k-1);
   S.querySelector('.bar').innerHTML=`<a href="${N>1?u(0):new URL(`autor/${s}/`,ROOT)}">‹ ${N>1?'Kapitel':'Werke'}</a><span><b>${E(m.n)}</b><small>${E(w[1])}</small></span><span>${pf(k-1,'‹','Voriges Kapitel')}${pf(k+1,'›','Nächstes Kapitel')}</span>`;
+  const lies=liest&&(N==1||!breit.matches);kopfzeile(lies?w[1]:m.n,lies&&N>1?u(0):new URL(`autor/${s}/`,ROOT).href);
   if(!liest&&!breit.matches){e.innerHTML='';scrollTo(0,lagen.get(href)||0);return}
   const kopf=`<article class="les"><div class="vo"><p class="wt">${E(w[1])}${N>1?`, Kapitel ${z}`:''}</p><button class="ruhe" data-x="ruhe">${lag('ruhe')?'Kapitel zeigen':'Nur Text'}</button></div><h2 tabindex="-1">${E(q=='Text'?w[1]:q)}</h2>`;e.innerHTML=kopf+wartet+'</article>';breit.matches?e.scrollTop=0:scrollTo(0,0);
   let T;try{T=await kapitel(w[2]+k-1)}catch{if(gilt())e.innerHTML=kopf+fehlt+'</article>';return}if(!gilt())return;

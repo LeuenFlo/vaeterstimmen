@@ -27,18 +27,18 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 #kopf{position:sticky;top:0;z-index:5;height:60px;display:flex;border-bottom:1px solid var(--li);background:var(--bg);view-transition-name:kopf;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 #home,#ort>*,.re nav>*,#aa{display:flex;align-items:center;justify-content:center;height:59px;padding:0 20px;white-space:nowrap}
 #home{gap:10px;padding-left:24px;font:21px/1 var(--cap);border-right:1px solid var(--li)}#home img{border-radius:3px}
-#ort{display:flex;flex:0 1 auto;overflow:hidden}#ort>*{font:21px/1.2 var(--cap);border-right:1px solid var(--li);min-width:52px}#ort>:last-child{min-width:52px}#ort .pn,#ort>span:not(.da),.hy{display:none}#ort .da{box-shadow:inset 0 -4px var(--gold)}
-#ort .da>span{overflow:hidden;text-overflow:ellipsis}
+#ort{display:flex;flex:0 1 auto;overflow:hidden}#ort>*{font:21px/1.2 var(--cap);border-right:1px solid var(--li);min-width:52px}#ort>:last-child{min-width:52px}#ort .pn,#ort .zur,#ort .tit,#ort .vp,.hy{display:none}#ort .da{box-shadow:inset 0 -4px var(--gold)}
+
 .re{margin-left:auto;display:flex;flex:none}.re nav{display:flex}.re nav svg,.re .nurm{display:none}.re nav>*,#aa{border-left:1px solid var(--li);font-weight:500}#aa{font:21px/1 var(--cap)}
 .re nav [aria-current]{box-shadow:inset 0 -4px var(--gold)}.mz{margin-left:6px;font-weight:600;color:var(--lap)}
 @media(hover:hover){#home:hover,#ort>a:hover,.re nav>:hover,#aa:hover{background:var(--fl)}}
 #kopf :focus-visible,.ganz1 :focus-visible,.nb:focus-visible,.kn>:focus-visible,.f:focus-visible,.k:focus-visible{outline-offset:-4px}
-@media(max-width:1099px){#kopf .la{display:none}#kopf .hy{display:inline}#home,#ort>*,.re nav>*,#aa{padding-inline:15px}}
+@media(max-width:1099px){#home,#ort>*,.re nav>*,#aa{padding-inline:15px}}
 
 /* Regal und Raster: füllen immer genau den Bildschirm */
 .ganz1{height:calc(100dvh - 60px);display:flex;flex-direction:column}
 .kopfz{display:flex;align-items:baseline;gap:4px 32px;padding:15px 24px 14px;border-bottom:1px solid var(--li)}.kopfz h1{font-size:clamp(23px,2vw,30px);line-height:1.15;white-space:nowrap}.kopfz p{margin:0;font:18px/1.35 var(--ser);color:var(--dim)}
-.start footer{padding:0;flex-wrap:nowrap;gap:0;border-top:1px solid var(--li)}.start footer a{line-height:46px;padding:0 24px}.start footer a:last-child{margin-left:auto}#wl{color:var(--lap);font-weight:600;border-right:1px solid var(--li)}
+.start footer{padding:0;flex-wrap:nowrap;gap:0;border-top:1px solid var(--li)}.start footer a{line-height:46px;padding:0 24px}.start footer a:last-child{margin-left:auto}
 .regal{flex:1;min-height:0;display:flex;flex-direction:column;container-type:size}.regal ul{flex:1;min-height:0;display:flex;margin:0;padding:0;list-style:none}.regal ul+ul{border-top:1px solid var(--li)}.regal li{flex:1 1 0}.regal li+li{border-left:1px solid var(--li)}
 .regal a{position:relative;display:flex;flex-direction:column;align-items:center;height:100%;padding:14px 0 18px;overflow:hidden}.za{font-size:14px;color:var(--dim)}
 .na{margin-top:auto;writing-mode:vertical-rl;rotate:180deg;white-space:nowrap;font-family:var(--cap);line-height:1.1}.regal .na{font-size:min(36px,3.1cqw,calc((50cqh - 66px)/(var(--z)*.53)))}
@@ -188,8 +188,10 @@ dialog,#dar{border:1px solid var(--li);border-radius:0;box-shadow:none}#geh form
 @media(max-width:859px){
 :root{--gr:19px}
 body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
-#kopf{height:56px;view-transition-name:none}#home,#ort>*,#aa{height:55px;padding:0 13px}#ort{flex:1 1 auto}#kopf:has(#ort:not(:empty)) #home{padding:0 14px}#kopf:has(#ort:not(:empty)) #home span{display:none}#ort>*{font-size:19px;min-width:44px}#ort>a:not(.pn),#ort .vc{flex:none}#ort>.da:only-of-type{flex:0 1 auto;overflow:hidden}
-#ort a.pn{display:flex;margin-left:0;border:0;border-left:1px solid var(--li);font-size:24px}#ort .vc+.pn{margin-left:auto}#ort .vc+span+.pn{margin-left:auto}#ort .vc:not([hidden])~.pn{display:none}
+#kopf{height:56px;view-transition-name:none}#home,#ort>*,#aa{height:55px;padding:0 13px}#kopf:has(.zur) #home,#ort .cr{display:none}#ort{flex:1 1 auto}#ort .zur{display:flex;flex:none;width:52px;padding:0}#ort .tit{display:block;flex:1 1 0;line-height:55px;border:0;padding:0 14px;overflow:hidden;text-overflow:ellipsis;font-size:20px}
+#ort a.pn,#ort .vp>*{display:grid;place-items:center;flex:none;width:44px;min-width:44px;height:55px;padding:0;border:0;border-left:1px solid var(--li);border-radius:0;font:24px/1 var(--cap);color:var(--ink)}#ort .vp{padding:0;border:0;min-width:0}.vers-auf #ort .vp{display:flex}.vers-auf #ort .pn,.vers-auf:has(.liest) #ort .vp{display:none}
+/* Was schon im Kopf steht, entfällt darunter */
+.bk,.kopf{display:none}.ti{position:absolute;width:1px;height:1px!important;overflow:hidden;clip-path:inset(50%)}.liest .bar{grid-template-columns:minmax(0,1fr) auto!important;text-align:left!important}.bar>a:first-child{display:none}
 .ganz1{height:calc(100dvh - 120px - env(safe-area-inset-bottom))}.ganz1:has(.leute){min-height:0}.leute{margin-bottom:0}.ti small{padding:0 16px;font-size:15px}
 .kopfz{display:block;padding:9px 16px 10px}.kopfz h1{font-size:clamp(16px,4.7vw,28px)}.kopfz p{font-size:clamp(14px,3.9vw,18px)}.kopfz .la{display:none}.kopfz .hy{display:inline}.start footer a{line-height:44px;padding:0 16px}
 .regal{flex-direction:row}.regal ul{flex-direction:column}.regal ul+ul{border-top:0;border-left:1px solid var(--li)}.regal li{min-height:0}.regal li+li{border-left:0;border-top:1px solid var(--li)}.regal a{flex-direction:row-reverse;gap:8px;padding:0 12px 0 14px}.regal .na{writing-mode:horizontal-tb;rotate:none;margin:0 auto 0 0;font-size:min(22px,calc(50cqh/13*.9),calc((50cqw - 50px)/(var(--z)*.5)))}.pu{display:none}
@@ -202,9 +204,12 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 .liest .bar{top:56px!important}
 dialog{margin:0;width:100vw;max-width:none;height:100dvh;max-height:none;border-radius:0}#dar{inset:60px 12px auto auto}}
 @media(max-height:540px){.ganz1{height:auto!important}.regal,.spalten{flex:none;height:600px}.raster{flex:none;height:400px;margin-bottom:0}}
-@media(max-width:360px){#ort>*,#kopf:has(#ort:not(:empty)) #home,#aa{padding-inline:10px}.ti h1{font-size:27px}.kopfz{padding-inline:12px}.kopfz h1{font-size:15px}.regal a{padding-inline:10px}}
-@media(max-width:480px){.ti small{display:none}.we>span,.sg summary>span{overflow-wrap:anywhere}.we small,.sg small{flex:none}.li .zeit{margin-inline:-14px}.li .zeit span{padding-inline:1px;gap:1px}.li .zeit i{width:7px;height:7px}.top{font-size:17px}}
+@media(max-width:360px){#aa{padding-inline:10px}#ort .tit{font-size:18px;padding:0 10px}.kopfz{padding-inline:12px}.kopfz h1{font-size:15px}.regal a{padding-inline:10px}}
+@media(max-width:480px){.tabs button{padding:0 12px;text-align:center;font-size:16px;white-space:nowrap;flex:1 1 auto}.we>span,.sg summary>span{overflow-wrap:anywhere}.we small,.sg small{flex:none}.li .zeit{margin-inline:-14px}.li .zeit span{padding-inline:1px;gap:1px}.li .zeit i{width:7px;height:7px}.top{font-size:17px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after,::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important;transition:none!important}}
 @media(prefers-contrast:more){:root{--dim:var(--ink);--line:var(--ink)}}
+/* Handy: die Bücher als eine lange Liste */
+@media(max-width:599px){.start{height:auto}.start .regal{display:block;height:auto;container-type:normal;order:2}.start .regal ul{display:block}.start .regal ul+ul{border-left:0;border-top:1px solid var(--li)}.start .regal a{height:64px;padding:0 20px 0 16px}.start .regal .na{font-size:25px}.start .za{font-size:15px}
+.start footer{order:3}.start .kopfz{order:1}.start footer a{line-height:52px;margin:0}.start .regal ul+ul li:last-child{border-bottom:0}}
 /* Leseausgabe auf Papier */
 @media print{:root{color-scheme:light!important;--gr:11.5pt}@page{margin:22mm 24mm}#kopf,#seite,#kap,.nb,.hin,.dt,.weiter,#dar,dialog,.sprung,.nur{display:none!important}body{padding:0!important}#inhalt>.lesen{display:block}#text .fl{display:block;padding:0}.v{border:0!important}#text{display:block!important;padding:0 0 0 12mm;max-width:none}#text h1{font-size:28pt}.v{display:block;padding:1.5pt 0;break-inside:avoid}.nr{opacity:1;left:-12mm;width:8mm;color:#555;font-size:7.5pt}#text::after{content:"Leonberger Bibel, © 2017 verlag causa mundi, CC BY-NC-ND 4.0. Griechisch: SBLGNT, CC BY 4.0.";display:block;margin-top:14pt;font:8pt var(--san);color:#555}}

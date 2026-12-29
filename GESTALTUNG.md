@@ -19,10 +19,10 @@ Gesammelt am 28. Dezember 2026. Rechts steht, was die Seite daraus macht.
 - Schritt für Schritt: Bibeltext, dann der Vers in der Mitte und links nur die Jahrhunderte mit ihren Punkten, dann ein Jahrhundert mit Vätern und Werken, dann eine Stimme im ganzen Kapitel. Erst jetzt rückt der Vers nach oben. Die Stelle zum Vers ist golden, der Text davor und danach blasser.
 - „Nur Text“ blendet den Baum aus. Am Handy ist der Baum die Übersicht und der Text eine eigene Ansicht.
 - Werke lesen sich im selben Aufbau: links die Kapitel, rechts der Text.
-- Die Startseite ist ein Regal: 27 gleiche Felder in zwei Reihen, am Handy zwei Spalten. Es füllt genau einen Bildschirm.
+- Die Startseite ist ein Regal: 27 gleiche Felder in zwei Reihen, die genau einen Bildschirm füllen. Am Handy eine scrollbare Liste mit großen Zeilen.
 - Ein Buch wächst beim Antippen zur Seite mit einem Feld je Kapitel. Bücher mit nur einem Kapitel öffnen direkt den Text.
 - „Väter“ öffnet neun Spalten, eine je Jahrhundert, gefüllt mit einem Punkt pro Stimme, am Handy neun Zeilen. Ein Tipp öffnet nur dieses Jahrhundert, je Vater ein Feld.
-- Der Kopf ist der Pfad: Buch, Kapitel, Vers. Jedes Feld führt eine Ebene zurück.
+- Der Kopf ist der Pfad: Buch, Kapitel, Vers. Jedes Feld führt eine Ebene zurück. Am Handy stehen dort nur ein Pfeil zurück und die Stelle.
 - Links und rechts vom Text liegen das vorige und das nächste Kapitel, am Handy als Pfeile im Kopf.
 - Wer am Gerät Bewegung reduziert, bekommt keine Übergänge.
 
