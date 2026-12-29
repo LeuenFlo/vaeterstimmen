@@ -18,14 +18,13 @@ const melde=t=>{$('#melde').textContent=t};
 
 /* Feste Teile: Gehe-zu-Dialog, Meldungen */
 document.body.insertAdjacentHTML('beforeend',`<div id="melde" class="sr" role="status"></div><div id="buehne" aria-hidden="true" inert></div>
-<dialog id="geh" aria-label="Stelle, Wort oder Vater suchen"><form method="dialog"><label class="sr" for="q">Stelle, Wort oder Vater</label><input id="q" type="search" placeholder="Röm 8,28 oder Weinstock …" autocomplete="off" spellcheck="false" enterkeyhint="go"><button value="zu" aria-label="Schließen" type="button" data-x="zu">Schließen</button></form><div id="vor"></div></dialog>`);
+<dialog id="geh" aria-label="Stelle, Wort oder Vater suchen"><form method="dialog"><label class="sr" for="q">Stelle, Wort oder Vater</label><input id="q" type="search" placeholder="Röm 8,28, Weinstock, Augustinus …" autocomplete="off" spellcheck="false" enterkeyhint="go"><button value="zu" aria-label="Schließen" type="button" data-x="zu">Schließen</button></form><div id="vor"></div></dialog>`);
 const GR=[17,19,21,23,26,30],grad=()=>GR.indexOf(parseInt(opt.gr)||(eng.matches?19:21)),UE={'':'Leonberger Bibel',zuercher:'Zürcher Bibel 1931',menge:'Menge-Bibel 1939',luther:'Lutherbibel 1912',elberfelder:'Elberfelder Bibel 1905',vulgata:'Vulgata Clementina'},SPL={vulgata:'la'};
 if(!(opt.u in UE))opt.u='';delete opt.n;
 const wende=()=>{html.classList.toggle('gk',opt.g);html.classList.toggle('ueb',!!opt.u);opt.t?html.dataset.theme=opt.t:delete html.dataset.theme;opt.gr?html.style.setProperty('--gr',opt.gr):html.style.removeProperty('--gr');lag('opt',opt);einst()};
 /* Einstellungen: eine eigene Seite, jede Änderung gilt sofort */
-async function einst(){
+function einst(){
   if(!$('#gz'))return;const i=grad();$('#gz').textContent=GR[i]+'';$('[data-d="-1"]').disabled=i==0;$('[data-d="1"]').disabled=i==GR.length-1;$('#og').checked=opt.g;$$('[name=ot]').forEach(r=>r.checked=r.value==opt.t);$$('[name=ou]').forEach(r=>r.checked=r.value==opt.u);
-  const u=opt.u,p=$('#pr');try{const t=u?(await hol(`u/${u}/hebr.json`))[10][0]:p.dataset.t;if(u==opt.u){p.textContent=t;p.lang=SPL[u]||'de'}}catch{p.textContent='Diese Übersetzung ließ sich nicht laden. Prüfe die Verbindung.'}
 }
 // Gewählte Übersetzung in den Lesetext setzen. Ohne Verbindung bleibt die Leonberger stehen.
 async function uebers(o){
@@ -42,14 +41,17 @@ $$('head link').forEach(l=>l.href=l.href); // Adressen festhalten, bevor sich di
 const lagen=new Map;history.scrollRestoration='manual';
 const ziel=u=>{u=new URL(u,location);return u.origin==ROOT.origin&&u.pathname.startsWith(ROOT.pathname)&&!/\.\w+$/.test(u.pathname)?u:null};
 const ohne=u=>u.origin+u.pathname;let steht=new URL(location);
+// Lage: Pixel und dazu der oberste sichtbare Vers, damit die Stelle auch nach einem Wechsel der Übersetzung stimmt
+const merkLage=()=>{const k=kopfH(),e=ort&&!ort.v&&$$('.v').find(x=>x.getBoundingClientRect().bottom>k+8);lagen.set(steht.href,{y:scrollY,v:scrollY>0&&e?+e.dataset.v:0,d:e?e.getBoundingClientRect().top:0})};
+const zurLage=u=>{const l=lagen.get(u.href),e=l?.v&&vEl(l.v);scrollTo(0,e?scrollY+e.getBoundingClientRect().top-l.d:l?.y||0)};
 async function gehe(u,art='push',stein){
-  u=new URL(u);const my=++lauf;lagen.set(steht.href,scrollY);
+  u=new URL(u);const my=++lauf;merkLage();
   if(ohne(u)==ohne(steht)){if(art=='ersetze')history.replaceState(history.state,'',u);else if(art!='pop')history.pushState({z:[...(history.state?.z||[]),steht.href]},'',u);const q=u.search!=steht.search;steht=u;return zustand(q)}
-  html.classList.add('laedt');let t;try{t=await holSeite(ohne(u))}catch{html.classList.remove('laedt');if(my==lauf)location.href=u;return}
+  html.classList.add('laedt');let t;const kb=opt.u&&(u.pathname.slice(ROOT.pathname.length).match(/^([^/]+)\/\d+\/$/)||[])[1];try{[t]=await Promise.all([holSeite(ohne(u)),kb&&hol(`u/${opt.u}/${kb}.json`).catch(()=>{})])}catch{html.classList.remove('laedt');if(my==lauf)location.href=u;return}
   if(my!=lauf)return;html.classList.remove('laedt');
   const doc=new DOMParser().parseFromString(t,'text/html');
-  const tausch=()=>{if(art!='pop')history.pushState(null,'',u);steht=u;document.title=doc.title;$('#ort').innerHTML=doc.querySelector('#ort').innerHTML;$('.re nav').innerHTML=doc.querySelector('.re nav').innerHTML;$('#inhalt').replaceWith(document.adoptNode(doc.querySelector('#inhalt')));$('#home').setAttribute('href',ROOT.href);const za=$('#aa');za.setAttribute('href',new URL('einstellungen/',ROOT).href);doc.querySelector('#aa[aria-current]')?za.setAttribute('aria-current','page'):za.removeAttribute('aria-current');mz();aufbau();scrollTo(0,art=='pop'?lagen.get(u.href)||0:0);zustand(true)};
-  if(document.startViewTransition&&!ruhig.matches){if(!doc.querySelector('.blatt1'))stein=null;if(stein)stein.style.viewTransitionName='blatt';const vt=document.startViewTransition(tausch);vt.finished.finally(()=>stein&&(stein.style.viewTransitionName=''));vt.ready.catch(()=>{})}else tausch();
+  const tausch=async()=>{if(art!='pop')history.pushState(null,'',u);steht=u;document.title=doc.title;$('#ort').innerHTML=doc.querySelector('#ort').innerHTML;$('.re nav').innerHTML=doc.querySelector('.re nav').innerHTML;$('#inhalt').replaceWith(document.adoptNode(doc.querySelector('#inhalt')));$('#home').setAttribute('href',ROOT.href);const za=$('#aa');za.setAttribute('href',new URL('einstellungen/',ROOT).href);doc.querySelector('#aa[aria-current]')?za.setAttribute('aria-current','page'):za.removeAttribute('aria-current');mz();aufbau();if(ort&&ort.u!==opt.u)await uebers(ort);if(my!=lauf)return;art=='pop'?zurLage(u):scrollTo(0,0);zustand(true)};
+  if(document.startViewTransition&&!ruhig.matches){if(!doc.querySelector('.blatt1'))stein=null;if(stein)stein.style.viewTransitionName='blatt';html.classList.toggle('auf',!!stein);const vt=document.startViewTransition(tausch);vt.finished.finally(()=>{if(stein)stein.style.viewTransitionName='';if(my==lauf)html.classList.remove('auf')});vt.ready.catch(()=>{})}else await tausch();
   if(art!='pop'){$('#inhalt').focus({preventScroll:true});melde(document.title.replace(/ – Väterstimmen$/,''))}
 }
 let kam=false,hart=false;addEventListener('popstate',e=>{hart=!!e.hasUAVisualTransition;gehe(location.href,'pop')});
@@ -252,7 +254,7 @@ async function werk(){
   const e=S.querySelector('.sc'),pf=(k,t,l)=>k>0&&k<=N?`<a class="pf" data-zu href="${u(k)}" aria-label="${l}">${t}</a>`:`<span class="pf aus">${t}</span>`,[z,q]=ktitel(w[3][k-1],k-1);
   S.querySelector('.bar').innerHTML=`<a href="${N>1?u(0):new URL(`autor/${s}/`,ROOT)}">‹ ${N>1?'Kapitel':'Werke'}</a><span><b>${E(m.n)}</b><small>${E(w[1])}</small></span><span>${pf(k-1,'‹','Voriges Kapitel')}${pf(k+1,'›','Nächstes Kapitel')}</span>`;
   const lies=liest&&(N==1||!breit.matches);kopfzeile(lies?w[1]:m.n,lies&&N>1?u(0):new URL(`autor/${s}/`,ROOT).href);
-  if(!liest&&!breit.matches){e.innerHTML='';scrollTo(0,lagen.get(href)||0);return}
+  if(!liest&&!breit.matches){e.innerHTML='';scrollTo(0,lagen.get(href)?.y||0);return}
   const kopf=`<article class="les"><div class="vo"><p class="wt">${E(w[1])}${N>1?`, Kapitel ${z}`:''}</p><button class="ruhe" data-x="ruhe">${lag('ruhe')?'Kapitel zeigen':'Nur Text'}</button></div><h2 tabindex="-1">${E(q=='Text'?w[1]:q)}</h2>`;e.innerHTML=kopf+wartet+'</article>';breit.matches?e.scrollTop=0:scrollTo(0,0);
   let T;try{T=await kapitel(w[2]+k-1)}catch{if(gilt())e.innerHTML=kopf+fehlt+'</article>';return}if(!gilt())return;
   const nn=(k,l)=>{const[z,t]=ktitel(w[3][k-1],k-1);return`<a data-zu href="${u(k)}"><small>${l} ${z}</small>${E(t)}</a>`};
@@ -272,7 +274,7 @@ function adresse(q){
 const wahl=i=>`<h2>${E(B[i].n)}</h2><div class="kaps">${B[i].c.map((_,j)=>`<a href="${url(i,j+1)}">${j+1}</a>`).join('')}</div>`;
 async function vorschlag(){
   await grund;const q=$('#q').value.trim(),v=$('#vor');
-  if(!q){v.innerHTML=(ort?wahl(ort.b):'')+`<h2>Bücher</h2><div class="bue">${B.map((b,i)=>`<button data-x="buch" data-i="${i}">${E(b.n)}</button>`).join('')}</div>`;return}
+  if(!q){v.innerHTML=`<p class="bsp">Zum Beispiel ${['Röm 8,28','Weinstock','Augustinus'].map(t=>`<button data-x="bsp">${t}</button>`).join('')}</p>`+(ort?wahl(ort.b):'')+`<h2>Bücher</h2><div class="bue">${B.map((b,i)=>`<button data-x="buch" data-i="${i}">${E(b.n)}</button>`).join('')}</div>`;return}
   const a=adresse(q),au=A.filter(x=>glatt(x.n).includes(glatt(q))).slice(0,5),s=q.length>2&&!(a&&a[1]);
   v.innerHTML=(a?a[1]?`<a class="vz" href="${url(...a)}"><b>${E(B[a[0]].n)} ${a[1]}${a[2]?','+a[2]:''}</b><span>Öffnen</span></a>`:wahl(a[0]):'')+au.map(x=>`<a class="vz" href="${new URL(`autor/${x.s}/`,ROOT)}"><b><i class="pt ${sp(x.l)}"></i>${E(x.n)}</b><span>${um(x)||'Werk'}</span></a>`).join('')+(s?`<a class="vz" href="${new URL('suche/?q='+encodeURIComponent(q),ROOT)}"><b>„${E(q)}“ suchen</b><span>Im Text und bei den Vätern</span></a>`:'')||'<p class="kl">Dazu gibt es keinen Vorschlag. Versuche eine Stelle wie Joh 1,14.</p>';
 }
@@ -311,6 +313,7 @@ document.addEventListener('click',async e=>{
   if(x=='buch'){$('#vor').innerHTML=wahl(+b.dataset.i)+'<button class="link" data-x="zurueck">Alle Bücher</button>';$('#vor a').focus()}
   if(x=='zurueck'){$('#q').value='';vorschlag();$('#q').focus()}
   if(x=='gr'){const i=grad()+ +b.dataset.d;if(GR[i]){opt.gr=GR[i]+'px';wende()}}
+  if(x=='bsp'){$('#q').value=b.textContent;vorschlag();$('#q').focus()}
   if(x=='nochmal')zustand();
   if(x=='jh')jahrhundert(+b.dataset.j)
   if(x=='mehrk'){ort.x['m'+b.dataset.a]=1;baum()}
