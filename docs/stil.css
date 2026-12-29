@@ -35,9 +35,13 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 #kopf :focus-visible,.ganz1 :focus-visible,.nb:focus-visible,.kn>:focus-visible,.f:focus-visible,.k:focus-visible{outline-offset:-4px}
 @media(max-width:1099px){#home,#ort>*,.re nav>*,#aa{padding-inline:15px}}
 
+/* Suchfeld in der Mitte des Kopfs. Das Suchfenster öffnet sich genau darüber. */
+#kopf{display:grid;grid-template-columns:minmax(max-content,1fr) minmax(48px,440px) minmax(max-content,1fr)}.lk{display:flex;min-width:0}.re{justify-self:end}.re nav [data-x=gehe]{display:none}
+.sk{display:flex;align-items:center;gap:11px;align-self:center;height:42px;margin:0 14px;padding:0 13px;border:1px solid var(--li);color:var(--dim);font-size:16px;overflow:hidden}.sk svg{flex:none;width:20px;height:20px;color:var(--ink)}.sk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(min-width:860px){#geh{margin-top:8px}}@media(max-width:1099px){.kopfz .la{display:none}.kopfz .hy{display:inline}}.we small,.sg small{flex:none;white-space:nowrap}.we>span,.sg summary>span{overflow-wrap:anywhere}@media(min-width:860px) and (max-width:1199px){#kopf:has(#ort>.cr){grid-template-columns:minmax(0,auto) minmax(150px,1fr) max-content}#kopf:has(#ort>.cr) #home{padding:0 16px}#kopf:has(#ort>.cr) #home span{display:none}#home,#ort>*{flex:none}#ort>.cr.da:not([hidden]){display:block;flex:0 1 auto;line-height:59px;overflow:hidden;text-overflow:ellipsis}.sk{justify-self:center;width:min(440px,100% - 28px)}}@media(hover:hover){.sk:hover{background:var(--fl)}}
 /* Regal und Raster: füllen immer genau den Bildschirm */
 .ganz1{height:calc(100dvh - 60px);display:flex;flex-direction:column}
-.kopfz{display:flex;align-items:baseline;gap:4px 32px;padding:15px 24px 14px;border-bottom:1px solid var(--li)}.kopfz h1{font-size:clamp(23px,2vw,30px);line-height:1.15;white-space:nowrap}.kopfz p{margin:0;font:18px/1.35 var(--ser);color:var(--dim)}
+.kopfz{display:flex;align-items:baseline;gap:4px 32px;padding:15px 24px 14px;border-bottom:1px solid var(--li)}.kopfz h1{flex:none;font-size:clamp(23px,2vw,30px);line-height:1.15;white-space:nowrap}.kopfz p{margin:0;font:18px/1.35 var(--ser);color:var(--dim)}
 .start footer{padding:0;flex-wrap:nowrap;gap:0;border-top:1px solid var(--li)}.start footer a{line-height:46px;padding:0 24px}.start footer a:last-child{margin-left:auto}
 .regal{flex:1;min-height:0;display:flex;flex-direction:column;container-type:size}.regal ul{flex:1;min-height:0;display:flex;margin:0;padding:0;list-style:none}.regal ul+ul{border-top:1px solid var(--li)}.regal li{flex:1 1 0}.regal li+li{border-left:1px solid var(--li)}
 .regal a{position:relative;display:flex;flex-direction:column;align-items:center;height:100%;padding:14px 0 18px;overflow:hidden}.za{font-size:14px;color:var(--dim)}
@@ -204,7 +208,7 @@ dialog{border:1px solid var(--li);border-radius:0;box-shadow:none}#geh form{bord
 @media(max-width:859px){
 :root{--gr:19px}
 body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
-#kopf{height:56px;view-transition-name:none}#ort{view-transition-name:none}#home,#ort>*,#aa{height:55px;padding:0 13px}#kopf:has(.zur) #home,#ort .cr{display:none}#ort{flex:1 1 auto}#ort .zur{display:flex;flex:none;width:52px;padding:0}#ort .tit{display:block;flex:1 1 0;line-height:55px;border:0;padding:0 14px;overflow:hidden;text-overflow:ellipsis;font-size:20px}
+#kopf{display:flex;height:56px;view-transition-name:none}.sk{display:none}.lk{flex:1 1 auto}.re{justify-self:auto}.re nav [data-x=gehe]{display:flex}#ort{view-transition-name:none}#home,#ort>*,#aa{height:55px;padding:0 13px}#kopf:has(.zur) #home,#ort .cr{display:none}#ort{flex:1 1 auto}#ort .zur{display:flex;flex:none;width:52px;padding:0}#ort .tit{display:block;flex:1 1 0;line-height:55px;border:0;padding:0 14px;overflow:hidden;text-overflow:ellipsis;font-size:20px}
 #ort a.pn,#ort .vp>*{display:grid;place-items:center;flex:none;width:44px;min-width:44px;height:55px;padding:0;border:0;border-left:1px solid var(--li);border-radius:0;font:24px/1 var(--cap);color:var(--ink)}#ort .vp{padding:0;border:0;min-width:0}.vers-auf #ort .vp{display:flex}.vers-auf #ort .pn,.vers-auf:has(.liest) #ort .vp{display:none}
 /* Was schon im Kopf steht, entfällt darunter */
 .bk,.kopf{display:none}.ti{position:absolute;width:1px;height:1px!important;overflow:hidden;clip-path:inset(50%)}.liest .bar{grid-template-columns:minmax(0,1fr) auto!important;text-align:left!important}.bar>a:first-child{display:none}
