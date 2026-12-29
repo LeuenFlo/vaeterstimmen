@@ -43,3 +43,7 @@ Quellen für `bauen.py`: `git clone https://github.com/nico-ht/kirchenvaeter-wer
 Wegen dieser Lizenzen ist nur nicht kommerzielle Nutzung erlaubt.
 
 Lebensdaten und Kurzbeschreibungen der Autoren sind ergänzt und nicht einzeln geprüft. Die Texte in `vorstellungen.txt` sind mit den genannten Wikipedia-Artikeln abgeglichen (Stand April 2025).
+
+## Übersetzungen
+
+Voreingestellt ist die Leonberger Bibel. In den Einstellungen stehen außerdem Zürcher 1931, Menge 1939, Luther 1912, Elberfelder 1905 und die Vulgata Clementina zur Wahl. Ihre Texte liegen in `docs/u/<Übersetzung>/<Buch>.json` und entstehen mit `werkzeug/bibeln.py`; dort stehen auch die Quellen. Abweichende Verszählungen sind an die Leonberger angepasst, damit die Väter beim richtigen Vers stehen.

@@ -9,20 +9,31 @@ const seiten=new Map,holSeite=u=>{if(!seiten.has(u))seiten.set(u,fetch(u).then(r
 const zahl=(n,a,b)=>n.toLocaleString('de-CH')+'\u00a0'+(n==1?a:b),eng=matchMedia('(max-width:859px)'),breit=matchMedia('(min-width:1000px)'),ruhig=matchMedia('(prefers-reduced-motion:reduce)');
 const st=n=>n<1?0:n<3?1:n<6?2:n<10?3:n<16?4:n<26?5:6,sp=l=>l=='g'||l=='l'?l:'o',um=a=>a.y?'†\u00a0um\u00a0'+a.y:'',ueber=a=>[E(a.d),um(a)].filter(Boolean).join(', ');
 let B,A,an={},ort=null,lauf=0,merk=lag('merk')||[];
-const opt=Object.assign({g:false,n:false,t:'',gr:''},lag('opt')||{});
+const opt=Object.assign({g:false,t:'',gr:'',u:''},lag('opt')||{});
 const grund=Promise.all([hol('buecher.json'),hol('autoren.json'),hol('kapitel.json')]).then(([b,a,s])=>{B=b;A=a;A.forEach((x,i)=>an[x.s]=i);return s});
 const kurz=(b,c,v)=>`${B[b].k} ${c}${v?','+v:''}`,url=(b,c,v,q='')=>new URL(`${B[b].s}/${c}/${q}${v?'#'+v:''}`,ROOT).href;
 // Adressen der ersten Fassung (#roem-8-28) weiter annehmen
 const alt=h=>{const m=(h||'').match(/^#([1-3]?[a-z]+)-(\d+)(?:-(\d+))?$/);if(m)return new URL(`${m[1]}/${m[2]}/${m[3]?'#'+m[3]:''}`,ROOT).href;const s=(h||'').match(/^#stimme-(.+)$/);if(s)return new URL(`autor/${s[1]}/`,ROOT).href;const p={'#stimmen':'autoren/','#merkliste':'merkliste/','#suche':'suche/','#ueber':'hinweise/','#start':''}[h];return p===undefined?null:new URL(p,ROOT).href};
 const melde=t=>{$('#melde').textContent=t};
 
-/* Feste Teile: Gehe-zu-Dialog, Darstellung, Meldungen */
+/* Feste Teile: Gehe-zu-Dialog, Meldungen */
 document.body.insertAdjacentHTML('beforeend',`<div id="melde" class="sr" role="status"></div><div id="buehne" aria-hidden="true" inert></div>
-<dialog id="geh" aria-label="Stelle, Wort oder Vater suchen"><form method="dialog"><label class="sr" for="q">Stelle, Wort oder Vater</label><input id="q" type="search" placeholder="Röm 8,28 oder Weinstock …" autocomplete="off" spellcheck="false" enterkeyhint="go"><button value="zu" aria-label="Schließen" type="button" data-x="zu">Schließen</button></form><div id="vor"></div></dialog>
-<div id="dar" popover><fieldset><legend>Schriftgröße</legend><div class="gr"><button data-x="gr" data-d="-1" aria-label="Kleiner">A</button><output id="gz"></output><button data-x="gr" data-d="1" aria-label="Größer">A</button></div></fieldset>
-<label class="ja"><input type="checkbox" id="og"><span>Griechischer Text</span></label><label class="ja"><input type="checkbox" id="oz"><span>Versnummern</span></label>
-<fieldset><legend>Farben</legend><div class="wahl">${[['','System'],['light','Hell'],['dark','Dunkel']].map(([w,t])=>`<label><input type="radio" name="ot" value="${w}"><span>${t}</span></label>`).join('')}</div></fieldset><button class="link" data-x="druck">Kapitel drucken</button></div>`);
-const GR=[17,19,21,23,26,30],wende=()=>{html.classList.toggle('gk',opt.g);html.classList.toggle('nn',opt.n);opt.t?html.dataset.theme=opt.t:delete html.dataset.theme;opt.gr?html.style.setProperty('--gr',opt.gr):html.style.removeProperty('--gr');const i=GR.indexOf(parseInt(opt.gr)||(eng.matches?19:21));$('#gz').textContent=GR[i]+'';$('[data-d="-1"]').disabled=i==0;$('[data-d="1"]').disabled=i==GR.length-1;$('#og').checked=opt.g;$('#oz').checked=opt.n;$$('[name=ot]').forEach(r=>r.checked=r.value==opt.t);lag('opt',opt)};
+<dialog id="geh" aria-label="Stelle, Wort oder Vater suchen"><form method="dialog"><label class="sr" for="q">Stelle, Wort oder Vater</label><input id="q" type="search" placeholder="Röm 8,28 oder Weinstock …" autocomplete="off" spellcheck="false" enterkeyhint="go"><button value="zu" aria-label="Schließen" type="button" data-x="zu">Schließen</button></form><div id="vor"></div></dialog>`);
+const GR=[17,19,21,23,26,30],grad=()=>GR.indexOf(parseInt(opt.gr)||(eng.matches?19:21)),UE={'':'Leonberger Bibel',zuercher:'Zürcher Bibel 1931',menge:'Menge-Bibel 1939',luther:'Lutherbibel 1912',elberfelder:'Elberfelder Bibel 1905',vulgata:'Vulgata Clementina'};
+if(!(opt.u in UE))opt.u='';delete opt.n;
+const wende=()=>{html.classList.toggle('gk',opt.g);html.classList.toggle('ueb',!!opt.u);opt.t?html.dataset.theme=opt.t:delete html.dataset.theme;opt.gr?html.style.setProperty('--gr',opt.gr):html.style.removeProperty('--gr');lag('opt',opt);einst()};
+/* Einstellungen: eine eigene Seite, jede Änderung gilt sofort */
+async function einst(){
+  if(!$('#gz'))return;const i=grad();$('#gz').textContent=GR[i]+'';$('[data-d="-1"]').disabled=i==0;$('[data-d="1"]').disabled=i==GR.length-1;$('#og').checked=opt.g;$$('[name=ot]').forEach(r=>r.checked=r.value==opt.t);$$('[name=ou]').forEach(r=>r.checked=r.value==opt.u);
+  const u=opt.u,p=$('#pr');try{const t=u?(await hol(`u/${u}/joh.json`))[0][0]:p.dataset.t;if(u==opt.u){p.textContent=t;p.lang=u=='vulgata'?'la':'de'}}catch{p.textContent='Diese Übersetzung ließ sich nicht laden. Prüfe die Verbindung.'}
+}
+// Gewählte Übersetzung in den Lesetext setzen. Ohne Verbindung bleibt die Leonberger stehen.
+async function uebers(o){
+  if(o.u===opt.u)return;const u=opt.u,F=$('.fl');let U=null;if(u)try{U=(await hol(`u/${u}/${B[o.b].s}.json`))[o.c-1]}catch{melde('Die gewählte Übersetzung ließ sich nicht laden.')}
+  if(ort!=o)return;o.u=u;
+  if(U)o.T.forEach(x=>{const e=vEl(x.v),t=U[x.v-1]||'',n=document.createElement(t?'span':'em');if(t)n.className='t';x.t=n.textContent=t||'In dieser Übersetzung steht dieser Vers nicht für sich.';e.querySelector('.t,em').replaceWith(n);e.classList.toggle('w',dicht(x))});
+  F.dataset.u=u;F.lang=U&&u=='vulgata'?'la':'de';const q=$('.ueq a');if(q)q.textContent=U||!u?UE[u]:UE[''];
+}
 wende();
 const mz=()=>$$('.mz').forEach(e=>{e.textContent=merk.length;e.hidden=!merk.length});
 
@@ -37,11 +48,11 @@ async function gehe(u,art='push',stein){
   html.classList.add('laedt');let t;try{t=await holSeite(ohne(u))}catch{html.classList.remove('laedt');if(my==lauf)location.href=u;return}
   if(my!=lauf)return;html.classList.remove('laedt');
   const doc=new DOMParser().parseFromString(t,'text/html');
-  const tausch=()=>{if(art!='pop')history.pushState(null,'',u);steht=u;document.title=doc.title;$('#ort').innerHTML=doc.querySelector('#ort').innerHTML;$('.re nav').innerHTML=doc.querySelector('.re nav').innerHTML;$('#inhalt').replaceWith(document.adoptNode(doc.querySelector('#inhalt')));$('#home').setAttribute('href',ROOT.href);mz();aufbau();scrollTo(0,art=='pop'?lagen.get(u.href)||0:0);zustand(true)};
+  const tausch=()=>{if(art!='pop')history.pushState(null,'',u);steht=u;document.title=doc.title;$('#ort').innerHTML=doc.querySelector('#ort').innerHTML;$('.re nav').innerHTML=doc.querySelector('.re nav').innerHTML;$('#inhalt').replaceWith(document.adoptNode(doc.querySelector('#inhalt')));$('#home').setAttribute('href',ROOT.href);const za=$('#aa');za.setAttribute('href',new URL('einstellungen/',ROOT).href);doc.querySelector('#aa[aria-current]')?za.setAttribute('aria-current','page'):za.removeAttribute('aria-current');mz();aufbau();scrollTo(0,art=='pop'?lagen.get(u.href)||0:0);zustand(true)};
   if(document.startViewTransition&&!ruhig.matches){if(!doc.querySelector('.blatt1'))stein=null;if(stein)stein.style.viewTransitionName='blatt';const vt=document.startViewTransition(tausch);vt.finished.finally(()=>stein&&(stein.style.viewTransitionName=''));vt.ready.catch(()=>{})}else tausch();
   if(art!='pop'){$('#inhalt').focus({preventScroll:true});melde(document.title.replace(/ – Väterstimmen$/,''))}
 }
-let hart=false;addEventListener('popstate',e=>{hart=!!e.hasUAVisualTransition;gehe(location.href,'pop')});
+let kam=false,hart=false;addEventListener('popstate',e=>{hart=!!e.hasUAVisualTransition;gehe(location.href,'pop')});
 // Tiefe einer Adresse auf derselben Seite: Text, Vers, Stimme oder Vater, Werk, Kapitel
 const tiefe=u=>{const q=u.searchParams;return +u.hash.slice(1)>0?q.has('lies')?2:1:q.has('kap')?2:q.has('werk')?1:0};
 // Nach oben: liegt das Ziel im Verlauf, dorthin zurück, sonst Adresse ersetzen
@@ -50,6 +61,7 @@ document.addEventListener('click',e=>{
   const a=e.target.closest('a[href]');if(!a||a.dataset.x||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button||a.target||a.classList.contains('sprung'))return;
   if(getSelection().type=='Range'&&a.classList.contains('v'))return e.preventDefault();
   const u=ziel(a.href);if(!u)return;e.preventDefault();$('#geh').close();
+  if($('#gz')&&a.matches('.zu,.zur')&&kam)return history.back();if(u.pathname.endsWith('/einstellungen/'))kam=!$('#gz')||kam;
   const kap=/^[^/]+\/\d+\/$/.test(u.pathname.slice(ROOT.pathname.length));if(kap&&!u.search&&steht.search.includes('autor=')&&(a.closest('#ort,.weiter,.nb')))u.search=steht.search;
   if(ohne(u)==ohne(steht)){const n=tiefe(u),j=tiefe(steht);return n<j?hoch(u):gehe(u,n>j||!n&&a.dataset.zu===undefined?'push':'ersetze')}
   gehe(u,'push',a.closest('.regal,.raster,.spalten')?a:null);
@@ -70,9 +82,9 @@ const autoren=v=>[...new Set(ort.D.filter(o=>o.v.some(x=>x[0]==v)).map(o=>o.a))]
 async function zustand(neu){
   await grund;const art=$('#inhalt').dataset.art;
   if(art=='merkliste')return liste();if(art=='suche')return suche();
-  if(art=='start')return;
+  if(art=='einstellungen')return einst();if(art=='start')return;
   if($('#werk'))return werk();
-  if(!ort)return;const o=ort,href=steht.href,gilt=()=>ort==o&&steht.href==href,par=new URLSearchParams(steht.search),s=par.get('autor'),au=s in an?an[s]:null,li=(par.get('lies')||'').match(/^(.+)\.(\d+)$/),h=+steht.hash.slice(1)||0,v=o.T.some(x=>x.v==h)?h:0;
+  if(!ort)return;await uebers(ort);if(!ort)return;const o=ort,href=steht.href,gilt=()=>ort==o&&steht.href==href,par=new URLSearchParams(steht.search),s=par.get('autor'),au=s in an?an[s]:null,li=(par.get('lies')||'').match(/^(.+)\.(\d+)$/),h=+steht.hash.slice(1)||0,v=o.T.some(x=>x.v==h)?h:0;
   const lade=()=>hol(datei(o)).then(D=>{o.D=D}),oh=hart;hart=false;
   // Beim Antippen kurz auf die Stimmen warten, damit Vers und Punkte zusammen losgehen
   if(v&&!o.D){await Promise.race([lade().catch(()=>{}),new Promise(f=>setTimeout(f,neu?0:350))]);if(!gilt())return}
@@ -178,7 +190,7 @@ function vers(){
   const reihen=J.map(j=>{const L=zu(j);return `<section class="jr" data-j="${j}"><button class="jk" data-x="jh" data-j="${j}" aria-expanded="false" ${L.length?'':'disabled'} aria-label="${jt(j)}, ${zahl(L.length,'Stimme','Stimmen')}"><span>${jt(j)}</span><span class="jp">${L.map(q=>`<i data-i="${q.i}" data-a="${q.a}"></i>`).join('')}</span></button><div class="baum"></div></section>`}).join(''),jn=J.filter(j=>j<99&&zu(j).length).length;
   $('.vp').innerHTML=pf(-1,'‹','Voriger Vers')+pf(1,'›','Nächster Vers');
   $('#stim').innerHTML=`<aside class="ba"><div class="bk"><a href="${url(o.b,o.c,0,o.autor!==null?'?autor='+A[o.autor].s:'')}">‹ ${E(B[o.b].n)} ${o.c}</a><span>${pf(-1,'‹','Voriger Vers')}${pf(1,'›','Nächster Vers')}</span></div>${o.nur&&n>1?`<div class="kn"><a data-zu href="${url(o.b,o.c,o.v)}">Alle ${n} Stimmen zeigen</a></div>`:''}<nav class="bs jre" aria-label="Stimmen nach Jahrhundert">${reihen}</nav></aside>
-<section class="rt"><div class="vs"><div class="vo"><h1 tabindex="-1">${E(B[o.b].n)} ${o.c},${o.v}</h1><button class="ruhe" data-x="ruhe"></button></div><p class="vt${dicht(x)?' w':''}">${E(x.t)}</p>${x.g?`<p class="gk" lang="grc">${E(x.g)}</p>`:''}<p class="kl anz">${x.a?o.D?o.nur?`Nur ${E(A[o.autor].n)}`:n>1?`${n} Stimmen${jn?` aus ${zahl(jn,'Jahrhundert','Jahrhunderten')}`:''}`:'1 Stimme':'':'Zu diesem Vers gibt es in der Sammlung keine Stimme.'}</p></div><div class="bar"></div><div class="sc"></div></section>`;
+<section class="rt"><div class="vs"><div class="vo"><h1 tabindex="-1">${E(B[o.b].n)} ${o.c},${o.v}</h1><button class="ruhe" data-x="ruhe"></button></div><p class="vt${dicht(x)?' w':''}"${o.u=='vulgata'?' lang="la"':''}>${E(x.t)}</p>${x.g?`<p class="gk" lang="grc">${E(x.g)}</p>`:''}<p class="kl anz">${x.a?o.D?o.nur?`Nur ${E(A[o.autor].n)}`:n>1?`${n} Stimmen${jn?` aus ${zahl(jn,'Jahrhundert','Jahrhunderten')}`:''}`:'1 Stimme':'':'Zu diesem Vers gibt es in der Sammlung keine Stimme.'}</p></div><div class="bar"></div><div class="sc"></div></section>`;
   stimme();
 }
 // Links: Ein Jahrhundert ist offen und zeigt seine Väter mit allen Werken, die anderen sind schmale Zeilen
@@ -276,7 +288,7 @@ async function suche(){
   const my=lauf,q=(new URLSearchParams(steht.search).get('q')||'').trim(),lo=q.toLowerCase(),e=$('#erg');wort=q;$('#q2').value=q;
   if(q.length<3){e.innerHTML='<p>Gib mindestens drei Buchstaben ein, zum Beispiel Weinstock.</p>';return}
   const au=A.filter(a=>glatt(a.n).includes(glatt(q))).slice(0,9),ak=au.length?`<h2>Väter</h2><div class="az">${au.map(a=>`<a href="../autor/${a.s}/"><b><i class="pt ${sp(a.l)}"></i>${E(a.n)}</b><span>${ueber(a)}</span></a>`).join('')}</div>`:'';
-  e.innerHTML=ak+'<div class="skel"><i></i><i></i><i></i></div>';let T;try{T=await Promise.all(B.map(b=>hol(`b/${b.s}.json`)))}catch{if(my==lauf)e.innerHTML=ak+'<p>Der Bibeltext ließ sich nicht laden. Prüfe die Verbindung.</p>';return}if(my!=lauf)return;
+  e.innerHTML=ak+'<div class="skel"><i></i><i></i><i></i></div>';let T;try{T=await Promise.all(B.map(b=>hol(`b/${b.s}.json`)));if(opt.u){const U=await Promise.all(B.map(b=>hol(`u/${opt.u}/${b.s}.json`)));T=T.map((L,b)=>L.map(x=>({...x,t:U[b][x.c-1][x.v-1]||''})))}}catch{if(my==lauf)e.innerHTML=ak+'<p>Der Bibeltext ließ sich nicht laden. Prüfe die Verbindung.</p>';return}if(my!=lauf)return;
   const R=[];T.forEach((L,b)=>L.forEach(x=>{const i=x.t.toLowerCase().indexOf(lo);if(i>=0||x.g.toLowerCase().includes(lo))R.push([b,x,i])}));const bu=ort?ort.b:R[0]?R[0][0]:0;
   const zeile=([b,x,i])=>`<a class="top weit" href="${url(b,x.c,x.v)}"><span class="n${st(x.a)}">${kurz(b,x.c,x.v)}</span><span>${i<0?E(x.t):E(x.t.slice(0,i))+'<mark>'+E(x.t.slice(i,i+q.length))+'</mark>'+E(x.t.slice(i+q.length))}</span></a>`;
   e.innerHTML=ak+`<h2>${zahl(R.length,'Vers','Verse')} im Neuen Testament</h2>${R.slice(0,60).map(zeile).join('')}${R.length>60?`<button class="mehr" data-x="mehr">Alle ${R.length} zeigen</button><div class="rest" hidden>${R.slice(60).map(zeile).join('')}</div>`:''}<h2>Bei den Vätern</h2><form id="vf"><label for="sb">Stimmen zu</label><select id="sb">${B.map((b,i)=>`<option value="${i}"${i==bu?' selected':''}>${E(b.n)}</option>`).join('')}</select><button>Durchsuchen</button></form><div id="ve"></div>`;melde(zahl(R.length,'Vers','Verse')+' gefunden');
@@ -298,8 +310,7 @@ document.addEventListener('click',async e=>{
   if(x=='gehe')oeffne();if(x=='zu')$('#geh').close();
   if(x=='buch'){$('#vor').innerHTML=wahl(+b.dataset.i)+'<button class="link" data-x="zurueck">Alle Bücher</button>';$('#vor a').focus()}
   if(x=='zurueck'){$('#q').value='';vorschlag();$('#q').focus()}
-  if(x=='gr'){const i=GR.indexOf(parseInt(opt.gr)||(eng.matches?19:21))+ +b.dataset.d;if(GR[i]){opt.gr=GR[i]+'px';wende()}}
-  if(x=='druck'){$('#dar').hidePopover?.();print()}
+  if(x=='gr'){const i=grad()+ +b.dataset.d;if(GR[i]){opt.gr=GR[i]+'px';wende()}}
   if(x=='nochmal')zustand();
   if(x=='jh')jahrhundert(+b.dataset.j)
   if(x=='mehrk'){ort.x['m'+b.dataset.a]=1;baum()}
@@ -309,12 +320,12 @@ document.addEventListener('click',async e=>{
   if(x=='merk'){const da=merk.some(k=>k.id==r.id);merk=da?merk.filter(k=>k.id!=r.id):[...merk,r];lag('merk',merk);b.ariaPressed=!da;b.textContent=da?'Merken':'Gemerkt';melde(da?'Von der Merkliste genommen':'Gemerkt');mz()}
   if(x=='kopie')kopie(b,zitiere(r));if(x=='allekopie')kopie(b,merk.map(zitiere).join('\n\n'));
 });
-document.addEventListener('change',e=>{const t=e.target;if(t.id=='og'){opt.g=t.checked;wende()}if(t.id=='oz'){opt.n=t.checked;wende()}if(t.name=='ot'){opt.t=t.value;wende()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id=='og'){opt.g=t.checked;wende()}if(t.name=='ot'){opt.t=t.value;wende()}if(t.name=='ou'){opt.u=t.value;wende()}});
 document.addEventListener('submit',e=>{if(e.target.id=='sf'){e.preventDefault();const q=$('#q2').value,a=adresse(q);$('#q2').blur();gehe(a&&a[1]?url(...a):new URL('suche/?q='+encodeURIComponent(q.trim()),ROOT))}if(e.target.id=='vf'){e.preventDefault();vsuche()}});
 document.addEventListener('keydown',e=>{
   if(e.target.matches('input:not([type=checkbox]),select,textarea')||e.altKey||$('#geh').open)return;
   if(e.key=='/'||(e.metaKey||e.ctrlKey)&&e.key=='k'){e.preventDefault();return oeffne()}if(e.metaKey||e.ctrlKey)return;
-  const S=$('.vers-auf #stim,.werk-auf #werk');if(!S||$('#dar').matches(':popover-open'))return;const liest=S.classList.contains('liest');
+  const S=$('.vers-auf #stim,.werk-auf #werk');if(!S)return;const liest=S.classList.contains('liest');
   if(e.key=='ArrowRight'||e.key=='ArrowLeft'){const a=S.querySelectorAll(liest?'.bar .pf':'.bk .pf')[e.key=='ArrowRight'?1:0];if(a?.href){e.preventDefault();a.click()}}
   if(e.key=='Escape')(liest&&S.querySelector('.bar a')||S.querySelector('.bk a')).click();
 });
