@@ -24,7 +24,7 @@ python3 -m http.server -d docs
 | `docs/a/<autor>.json` | Werke eines Autors: `[Sammlung, Werk, erstes Kapitel, Kapiteltitel, Link]` |
 | `docs/w/<buch>-<kapitel>.json` | Suchtext zu `v`, gleiche Reihenfolge |
 | `werkzeug/vorstellungen.txt` | längere Vorstellungen, abgeglichen mit Wikipedia: `Name|Artikel|Text` |
-| `docs/<buch>/<kapitel>/index.html` | fertige Seite je Kapitel, ebenso `<buch>/`, `autoren/…` und `autor/…` |
+| `docs/<buch>/<kapitel>/index.html` | fertige Seite je Kapitel, ebenso `<buch>/`, `autoren/` und `autor/…` |
 | `docs/app.js`, `docs/stil.css`, `docs/sw.js` | Bedienung, Gestaltung, Offline-Speicher. Von Hand bearbeiten |
 | `werkzeug/bauen.py` | erzeugt die Daten neu aus den Quellen |
 | `werkzeug/seiten.mjs` | erzeugt die HTML-Seiten. Nach jeder Änderung an Daten, Stil oder Skript ausführen: `node werkzeug/seiten.mjs` |

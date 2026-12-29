@@ -71,6 +71,7 @@ async function zustand(neu){
   await grund;const art=$('#inhalt').dataset.art;
   if(art=='merkliste')return liste();if(art=='suche')return suche();
   if(art=='start'){const l=lag('ort'),w=$('#wl');if(l&&w){const h=l.h[0]=='#'?alt(l.h):l.h;if(h){w.href=h;w.textContent='Weiterlesen bei '+l.n;w.hidden=false}}return}
+  if($('.alle')){const z=steht.hash.length>1&&document.getElementById(steht.hash.slice(1));if(z&&!lagen.has(steht.href))z.scrollIntoView();return}
   if($('#werk'))return werk();
   if(!ort)return;const o=ort,href=steht.href,gilt=()=>ort==o&&steht.href==href,par=new URLSearchParams(steht.search),s=par.get('autor'),au=s in an?an[s]:null,li=(par.get('lies')||'').match(/^(.+)\.(\d+)$/),h=+steht.hash.slice(1)||0,v=o.T.some(x=>x.v==h)?h:0;
   const lade=()=>hol(datei(o)).then(D=>{o.D=D}),oh=hart;hart=false;
