@@ -16,7 +16,7 @@ Gesammelt am 28. Dezember 2026. Rechts steht, was die Seite daraus macht.
 - Der Lesetext steht allein, am Rand liegt je Stimme ein Punkt.
 - Ein Vers öffnet direkt seinen Überblick. Der Vers gleitet an seinen Platz, dieselben Punkte wandern auf ihre Jahrhunderte (gut 0,6 s).
 - Zurück bewegt sich nichts: Der Vers erscheint zuerst, der Text ringsum folgt.
-- Drei Schritte: Bibeltext, Vers mit Baum (Jahrhundert, Vater, Werk), eine Stimme im ganzen Kapitel. Die Stelle zum Vers ist golden, der Text davor und danach blasser.
+- Schritt für Schritt: Bibeltext, dann der Vers in der Mitte und links nur die Jahrhunderte mit ihren Punkten, dann ein Jahrhundert mit Vätern und Werken, dann eine Stimme im ganzen Kapitel. Erst jetzt rückt der Vers nach oben. Die Stelle zum Vers ist golden, der Text davor und danach blasser.
 - „Nur Text“ blendet den Baum aus. Am Handy ist der Baum die Übersicht und der Text eine eigene Ansicht.
 - Werke lesen sich im selben Aufbau: links die Kapitel, rechts der Text.
 - Die Startseite ist ein Regal: 27 gleiche Felder in zwei Reihen, am Handy zwei Spalten. Es füllt genau einen Bildschirm.

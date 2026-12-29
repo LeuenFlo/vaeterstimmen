@@ -79,7 +79,7 @@ async function zustand(neu){
   if(v&&!o.D){await Promise.race([lade().catch(()=>{}),new Promise(f=>setTimeout(f,neu?0:350))]);if(!gilt())return}
   const vor=o.v,wechsel=vor!=v,gleich=o.autor===au,la=v&&li&&li[1]in an?an[li[1]]:null,ln=li?li[2]-1:0,bild=!neu&&!oh&&!vor!=!v&&la===null?knips(!!vor,vor||v):landen();
   if(v&&!vor){o.lage=neu?null:scrollY;o.start=v}
-  o.v=v;o.autor=au;if(wechsel||!gleich){o.jh=0;o.k=false;o.x={};o.alle=false}
+  o.v=v;o.autor=au;if(wechsel||!gleich){o.jh=0;o.x={}}
   const war=o.la??null;o.la=la;o.ln=ln
   lag('ort',{h:url(o.b,o.c,v),n:kurz(o.b,o.c,v)});document.title=(v?kurz(o.b,o.c,v):`${B[o.b].n} ${o.c} mit den Kirchenvätern`)+' – Väterstimmen';
   html.classList.toggle('vers-auf',!!v);const vc=$('.vc'),ka=$('.ka1');vc.hidden=!v;vc.textContent=v?'V.\u00a0'+v:'';ka.href=url(o.b,o.c,0,au!==null?'?autor='+s:'');ka.classList.toggle('da',!v);
@@ -103,7 +103,7 @@ function zeichne(){
 let laeufe=[],ziele=[],uhr=0;const buehne=$('#buehne');
 const landen=()=>{clearTimeout(uhr);laeufe.forEach(a=>a.cancel());laeufe=[];ziele.forEach(e=>e.style.visibility='');ziele=[];buehne.replaceChildren()};
 const lauf1=(e,k,o)=>laeufe.push(e.animate(k,{fill:'both',easing:'ease-out',...o}));
-const teile=(ov,v)=>{const w=ov?$('#stim'):vEl(v);return{text:w.querySelector(ov?'.vt':'.t'),punkte:[...w.querySelectorAll(ov?'.zeit i':'.dt i')].map((e,x)=>[ov?+e.dataset.i:x,e])}};
+const teile=(ov,v)=>{const w=ov?$('#stim'):vEl(v);return{text:w.querySelector(ov?'.vt':'.t'),punkte:[...w.querySelectorAll(ov?'.jp i':'.dt i')].map((e,x)=>[ov?+e.dataset.i:x,e])}};
 const sicht=e=>{const r=e.getBoundingClientRect();return r.height&&r.bottom>0&&r.top<innerHeight?r:null};
 function messen(t){
   const worte=[],g=document.createRange(),n=t.text.firstChild;
@@ -114,7 +114,7 @@ function messen(t){
 function knips(ov,v){
   landen();if(ruhig.matches||!document.body.animate)return null;const t=teile(ov,v);if(!t.text)return null;
   const bild=document.createElement('div');bild.className=ov?$('#stim').className.replace('vers','')+' bild':'lesen'+($('#text').classList.contains('gefiltert')?' gefiltert':'');
-  for(const e of $$(ov?breit.matches?'#stim .ba,#stim .rt':'#stim .bk,#stim .vs,#stim .zeit,#stim .kn,#stim .baum>*,#stim .bar,#stim .les':'#text>h1,#text>.hin,#text>.nur:not([hidden]),.v,#kap,.weiter')){
+  for(const e of $$(ov?breit.matches?'#stim .ba,#stim .rt':'#stim .bk,#stim .vs,#stim .kn,#stim .jr,#stim .bar,#stim .les':'#text>h1,#text>.hin,#text>.nur:not([hidden]),.v,#kap,.weiter')){
     const r=sicht(e);if(!r)continue;const k=e.cloneNode(true);if(!ov&&e.dataset.v==v)k.querySelectorAll('.t,.dt').forEach(x=>x.style.visibility='hidden');
     for(const x of[k,...k.querySelectorAll('[id],[data-v]')]){x.removeAttribute('id');x.removeAttribute('data-v')}
     Object.assign(k.style,{position:'absolute',margin:0,left:r.x+'px',top:r.y+'px',width:r.width+'px',maxWidth:'none'});if(ov&&breit.matches){k.style.height=r.height+'px';k.dataset.y=e.querySelector('.bs,.sc').scrollTop}bild.append(k)}
@@ -133,7 +133,7 @@ function fliegen(f,v){
     z.forEach((w,i)=>{const e=document.createElement('b');e.textContent=w.t;e.style.cssText=`font:${c.font};line-height:${w.h}px`;flug(e,a[i],w,0,400);if(zeile(a,i)!=zeile(z,i))lauf1(e,[{opacity:1},{opacity:0,offset:.35},{opacity:0,offset:.6},{opacity:1}],{duration:400,easing:'linear'})});ziele.push(t.text)}
   t.punkte.forEach(([i,e],x)=>{const p=f.m.punkte.get(i),q=n.punkte.get(i);if(!p?.height||!q.height)return;const u=document.createElement('u');u.style.cssText=`width:${q.width}px;height:${q.height}px;background:${getComputedStyle(e).backgroundColor}`;flug(u,p,q,50+150*x/t.punkte.length,430);ziele.push(e)});
   ziele.forEach(e=>e.style.visibility='hidden');
-  for(const e of $$('#stim .bk,#stim .ja,#stim .kn,#stim .baum,#stim h1,#stim .sc'))lauf1(e,[{opacity:0},{opacity:1}],{duration:260,delay:e.matches('.sc,.baum')?240:90});
+  for(const e of $$('#stim .bk,#stim .kn,#stim .jr,#stim h1,#stim .anz,#stim .sc'))lauf1(e,[{opacity:0},{opacity:1}],{duration:260,delay:e.matches('.sc,.anz')?240:90});
   uhr=setTimeout(landen,650);
 }
 for(const e of['wheel','touchmove'])addEventListener(e,()=>{if(laeufe.length&&ort?.v)landen()},{passive:true});
@@ -169,26 +169,35 @@ function stellen(D,v,a){
 const vurl=(v,a=null,n=0)=>{const q=new URLSearchParams;if(ort.autor!==null)q.set('autor',A[ort.autor].s);if(a!==null)q.set('lies',A[a].s+'.'+(n+1));return url(ort.b,ort.c,v,q.size?'?'+q:'')};
 function vers(){
   const o=ort,x=o.T.find(x=>x.v==o.v),m=o.D?stellen(o.D,o.v):new Map;reg={};
-  o.alleL=o.D?autoren(o.v).map((a,i)=>{const K=m.get(a);return{a,i,K,g:K.some(k=>k.alle.some(q=>q[0].g)),satz:K.flatMap(k=>k.alle).find(q=>q[1][4])?.[1][4]||''}}):[];
+  o.alleL=o.D?autoren(o.v).map((a,i)=>{const K=m.get(a);return{a,i,K}}):[];
   o.nur=o.autor!==null&&m.has(o.autor);o.L=o.nur?o.alleL.filter(q=>q.a===o.autor):o.alleL;
-  const h=o.nur?verse():null,nb=d=>{for(let v=o.v+d;v>0&&v<=o.T.length;v+=d)if(!h||h.has(v))return v;return 0},pf=(d,t,l)=>{const v=nb(d);return v?`<a class="pf" data-zu href="${vurl(v)}" aria-label="${l}: ${kurz(o.b,o.c,v)}">${t}</a>`:`<span class="pf aus">${t}</span>`},n=o.alleL.length,g=o.alleL.filter(q=>q.g).length;
-  const zeit=[1,2,3,4,5,6,7,8,99].filter(j=>j>1&&j<99||o.alleL.some(q=>datum(A[q.a])==j)).map(j=>{const L=o.L.filter(q=>datum(A[q.a])==j);return `<button data-x="jh" data-j="${j}" aria-pressed="false" ${L.length?'':'disabled'} aria-label="${jt(j)}, ${zahl(L.length,'Stimme','Stimmen')}"><span>${L.map(q=>`<i data-i="${q.i}" data-a="${q.a}"></i>`).join('')}</span>${j==99?'?':j+'.'}</button>`}).join('');
-  $('#stim').innerHTML=`<aside class="ba"><div class="bk"><a href="${url(o.b,o.c,0,o.autor!==null?'?autor='+A[o.autor].s:'')}">‹ ${E(B[o.b].n)} ${o.c}</a><span>${pf(-1,'‹','Voriger Vers')}${pf(1,'›','Nächster Vers')}</span></div>${x.a?`<div class="zeit" role="group" aria-label="Nach Jahrhundert filtern">${zeit}</div>`:''}${!o.nur&&g&&g<n?`<label class="ja"><input type="checkbox" id="nurk"><span>Nur Ausleger dieses Buches (${g})</span></label>`:''}<div class="kn"></div><nav class="bs baum" aria-label="Stimmen und Werke"></nav></aside>
-<section class="rt"><div class="vs"><div class="vo"><h1 tabindex="-1">${E(B[o.b].n)} ${o.c},${o.v}</h1><button class="ruhe" data-x="ruhe"></button></div><p class="vt${dicht(x)?' w':''}">${E(x.t)}</p>${x.g?`<p class="gk" lang="grc">${E(x.g)}</p>`:''}</div><div class="bar"></div><div class="sc"></div></section>`;
+  const h=o.nur?verse():null,nb=d=>{for(let v=o.v+d;v>0&&v<=o.T.length;v+=d)if(!h||h.has(v))return v;return 0},pf=(d,t,l)=>{const v=nb(d);return v?`<a class="pf" data-zu href="${vurl(v)}" aria-label="${l}: ${kurz(o.b,o.c,v)}">${t}</a>`:`<span class="pf aus">${t}</span>`},n=o.alleL.length,J=[1,2,3,4,5,6,7,8,99].filter(j=>j>1&&j<99||o.alleL.some(q=>datum(A[q.a])==j)),zu=j=>o.L.filter(q=>datum(A[q.a])==j);
+  if(o.nur&&!o.jh)o.jh=datum(A[o.autor]);
+  const reihen=J.map(j=>{const L=zu(j);return `<section class="jr" data-j="${j}"><button class="jk" data-x="jh" data-j="${j}" aria-expanded="false" ${L.length?'':'disabled'} aria-label="${jt(j)}, ${zahl(L.length,'Stimme','Stimmen')}"><span>${jt(j)}</span><span class="jp">${L.map(q=>`<i data-i="${q.i}" data-a="${q.a}"></i>`).join('')}</span></button><div class="baum"></div></section>`}).join(''),jn=J.filter(j=>j<99&&zu(j).length).length;
+  $('#stim').innerHTML=`<aside class="ba"><div class="bk"><a href="${url(o.b,o.c,0,o.autor!==null?'?autor='+A[o.autor].s:'')}">‹ ${E(B[o.b].n)} ${o.c}</a><span>${pf(-1,'‹','Voriger Vers')}${pf(1,'›','Nächster Vers')}</span></div>${o.nur&&n>1?`<div class="kn"><a data-zu href="${url(o.b,o.c,o.v)}">Alle ${n} Stimmen zeigen</a></div>`:''}<nav class="bs jre" aria-label="Stimmen nach Jahrhundert">${reihen}</nav></aside>
+<section class="rt"><div class="vs"><div class="vo"><h1 tabindex="-1">${E(B[o.b].n)} ${o.c},${o.v}</h1><button class="ruhe" data-x="ruhe"></button></div><p class="vt${dicht(x)?' w':''}">${E(x.t)}</p>${x.g?`<p class="gk" lang="grc">${E(x.g)}</p>`:''}<p class="kl anz">${x.a?o.D?o.nur?`Nur ${E(A[o.autor].n)}`:n>1?`${n} Stimmen${jn?` aus ${zahl(jn,'Jahrhundert','Jahrhunderten')}`:''}`:'1 Stimme':'':'Zu diesem Vers gibt es in der Sammlung keine Stimme.'}</p></div><div class="bar"></div><div class="sc"></div></section>`;
   stimme();
 }
-const zeigL=()=>ort.L.filter(q=>(!ort.k||q.g)&&(!ort.jh||datum(A[q.a])==ort.jh));
+// Links: Ein Jahrhundert ist offen und zeigt seine Väter mit allen Werken, die anderen sind schmale Zeilen
 function baum(){
-  const o=ort,L=zeigL(),n=o.alleL.length,viel=L.some(q=>q.K.length>1),e=$('#stim .baum'),akt=document.activeElement?.dataset?.r;let h='',jz=0;
-  $('#stim .kn').innerHTML=!n?'':(o.nur&&n>1?`<a data-zu href="${url(o.b,o.c,o.v)}">Alle ${n} Stimmen zeigen</a>`:`<a href="${vurl(o.v)}"${o.la===null?' aria-current="true"':''}>${L.length<n?L.length+' von '+n+' Stimmen':n>1?'Alle '+n+' Stimmen':'1 Stimme'}</a>`)+(viel?`<button data-x="werke">${o.alle?'Werke zuklappen':'Alle Werke zeigen'}</button>`:'');
-  for(const q of L){const m=A[q.a],j=datum(m),K=q.K,da=o.la===q.a,auf=K.length>1&&(o.alle||(o.x[q.a]??da));
-    if(j!=jz){jz=j;h+=`<h2>${jt(j)}<small>${L.filter(p=>datum(A[p.a])==j).length}</small></h2>`}
-    const inn=`<span class="jahr">${m.y||'–'}</span><span class="mi"><b>${E(m.n)}</b>${K.length==1?`<span class="un">${E(K[0].o.w)}</span>`:''}${auf?'':`<span class="sz">${E(q.satz)}</span>`}</span>${K.length>1?`<small>${K.length} Stellen</small>`:''}`;
-    h+=K.length>1?`<button class="f" data-x="vater" data-r="${q.a}" aria-expanded="${auf}"${da&&!auf?' aria-current="true"':''}>${inn}</button>`:`<a class="f" data-r="${q.a}" href="${vurl(o.v,q.a)}"${da?' aria-current="true"':''}>${inn}</a>`;
-    if(auf){const N=o.x['m'+q.a]||da&&o.ln>7?K.length:Math.min(K.length,K.length>9?8:9);h+=`<div class="ks">${K.slice(0,N).map((k,i)=>`<a class="k" data-r="${q.a}${i?'-'+i:'-0'}" href="${vurl(o.v,q.a,i)}"${da&&i==o.ln?' aria-current="true"':''}><b>${E(k.o.w)}</b>${k.o.k?`<span class="un">${E(k.o.k)}</span>`:''}</a>`).join('')}${N<K.length?`<button class="k" data-x="mehrk" data-a="${q.a}">Alle ${K.length} Stellen zeigen</button>`:''}</div>`}
-  }
-  e.innerHTML=h||(n?'<p class="leer">Keine Stimme mit dieser Auswahl.</p>':'');if(akt)e.querySelector(`[data-r="${akt}"]`)?.focus({preventScroll:true});
-  $$('#stim .zeit button').forEach(b=>b.ariaPressed=o.jh==b.dataset.j);$$('#stim .zeit i').forEach(i=>i.className=o.la===null&&!o.nur?'':+i.dataset.a===(o.la??o.autor)?'an':'fremd');
+  const o=ort,akt=document.activeElement?.dataset?.r;$('#stim .jre').classList.toggle('auf',!!o.jh);
+  for(const S of $$('#stim .jr')){const j=+S.dataset.j,auf=o.jh==j;S.classList.toggle('offen',auf);S.querySelector('.jk').ariaExpanded=auf;let h='';
+    if(auf)for(const q of o.L.filter(q=>datum(A[q.a])==j)){const m=A[q.a],K=q.K,da=o.la===q.a,ein=K.length==1;
+      h+=`<a class="f" data-r="${q.a}" href="${vurl(o.v,q.a)}"${da&&ein?' aria-current="true"':''}><span class="jahr">${m.y||'–'}</span><span class="mi"><b>${E(m.n)}</b>${ein?`<span class="un">${E(K[0].o.w)}</span>`:''}</span></a>`;
+      if(!ein){const N=o.x['m'+q.a]||da&&o.ln>7?K.length:Math.min(K.length,K.length>9?8:9);h+=`<div class="ks">${K.slice(0,N).map((k,i)=>`<a class="k" data-r="${q.a}-${i}" href="${vurl(o.v,q.a,i)}"${da&&i==o.ln?' aria-current="true"':''}><b>${E(k.o.w)}</b>${k.o.k&&k.o.k!=k.o.w?`<span class="un">${E(k.o.k)}</span>`:''}</a>`).join('')}${N<K.length?`<button class="k" data-x="mehrk" data-a="${q.a}">Alle ${K.length} Stellen zeigen</button>`:''}</div>`}}
+    S.querySelector('.baum').innerHTML=h}
+  if(akt)$(`#stim .jre [data-r="${akt}"]`)?.focus({preventScroll:true});
+  $$('#stim .jp i').forEach(i=>i.className=o.la===null?'':+i.dataset.a===o.la?'an':'fremd');
+}
+// Teile gleiten von ihrer alten an ihre neue Stelle
+function gleiten(L,tun,dauer=320){
+  if(ruhig.matches||!document.body.animate)return tun();const a=L.map(e=>e.getBoundingClientRect());tun();
+  L.forEach((e,i)=>{const p=a[i],q=e.getBoundingClientRect();if(!p.height||!q.height||p.x==q.x&&p.y==q.y)return;const t=e.matches('.jr')?1:parseFloat(e.dataset.fs)/parseFloat(getComputedStyle(e).fontSize)||1;
+    e.animate([{transform:`translate(${p.x-q.x}px,${p.y-q.y}px) scale(${t})`,transformOrigin:'0 0',opacity:t==1||e.matches('h1')?1:.25},{transform:'none',transformOrigin:'0 0',opacity:1}],{duration:dauer,easing:'cubic-bezier(.4,.05,.15,1)'})});
+}
+function jahrhundert(j){
+  const o=ort;landen();gleiten($$('#stim .jr'),()=>{o.jh=o.jh==j?0:j;baum();if(breit.matches&&o.jh){const b=$('#stim .jre'),z=$('#stim .offen').offsetTop-b.offsetTop;if(z<b.scrollTop)b.scrollTop=z}});
+  if(!ruhig.matches)$('#stim .offen .baum')?.animate([{opacity:0},{opacity:1}],{duration:260,delay:90,fill:'backwards'});if(o.jh)melde(jt(j)+' offen');
 }
 const roll=()=>breit.matches?$('.vers .sc'):null;
 // Die Stelle mit dem Vers ins obere Drittel holen und den Eintrag im Baum sichtbar machen
@@ -199,9 +208,11 @@ function zurStelle(){
 function imBaum(){const b=$('.vers .bs'),z=b?.querySelector('[aria-current=true]');if(!z||!breit.matches)return;const o=z.getBoundingClientRect().top-b.getBoundingClientRect().top;if(o<10||o>b.clientHeight-60)b.scrollTop+=o-b.clientHeight/3}
 async function stimme(){
   const o=ort,S=$('#stim'),e=S.querySelector('.sc'),f=o.la===null?null:o.L.find(q=>q.a===o.la)||o.alleL.find(q=>q.a===o.la);if(o.D&&!f)o.la=null;if(f&&!f.K[o.ln])o.ln=0;
-  const liest=o.la!==null,ruhe=!!lag('ruhe');S.className='vers'+(liest?' liest':'')+(liest&&ruhe?' solo':'');S.querySelector('.ruhe').textContent=ruhe?'Baum zeigen':'Nur Text';baum();
-  if(!o.D){e.innerHTML=o.T.find(x=>x.v==o.v).a?wartet:'';return}
-  if(!f){S.querySelector('.bar').innerHTML='';e.innerHTML=zeigL().map(q=>`<a class="zw" href="${vurl(o.v,q.a)}"><span class="jahr">${A[q.a].y||'–'}</span><span><b>${E(A[q.a].n)}</b><span class="sz">${E(q.satz)}</span></span><i class="wi"></i></a>`).join('')||(o.alleL.length?'':'<p class="leer">Zu diesem Vers gibt es in der Sammlung keine Stimme.</p>');e.scrollTop=0;return}
+  if(f)o.jh=datum(A[f.a]);
+  const liest=o.la!==null,ruhe=!!lag('ruhe'),V=[...S.querySelectorAll('.vs h1,.vs .vt')],tun=()=>{S.className='vers'+(liest?' liest':' frei')+(liest&&ruhe?' solo':'')};S.querySelector('.ruhe').textContent=ruhe?'Baum zeigen':'Nur Text';
+  // Der Vers steht in der Mitte und rückt nach oben, sobald eine Stimme offen ist
+  if(breit.matches&&/liest|frei/.test(S.className)&&S.classList.contains('liest')!=liest){V.forEach(e=>e.dataset.fs=getComputedStyle(e).fontSize);gleiten(V,()=>{tun();if(!liest)e.innerHTML=''},380);if(liest&&!ruhig.matches)e.animate([{opacity:0},{opacity:1}],{duration:260,delay:230,fill:'backwards'})}else tun();baum();
+  if(!f){S.querySelector('.bar').innerHTML='';e.innerHTML='';return}
   const m=A[f.a],K=f.K[o.ln],k=K.o,F=o.L.flatMap(q=>q.K.map((_,n)=>[q.a,n])),i=F.findIndex(([a,n])=>a==f.a&&n==o.ln),nb=d=>F.length>1?F[(i+d+F.length)%F.length]:null,p=nb(-1),q=nb(1),h=vurl(o.v,f.a,o.ln),pf=(x,t,l)=>x?`<a class="pf" data-zu href="${vurl(o.v,...x)}" aria-label="${l}: ${E(A[x[0]].n)}">${t}</a>`:'';
   S.querySelector('.bar').innerHTML=`<a href="${vurl(o.v)}">‹ ${o.c},${o.v}</a><span><b>${E(m.n)}</b><small>${E(k.w)}</small></span><span>${pf(p,'‹','Vorige Stelle')}${pf(q,'›','Nächste Stelle')}</span>`;
   const kopf=`<article class="les"><h2 tabindex="-1"><a href="${new URL(`autor/${m.s}/`,ROOT)}">${E(m.n)}</a></h2><p class="kl">${hatUm(m)}${k.g?(hatUm(m)?', ':'')+'Ausleger dieses Buches':''}</p><p class="wt">${E(k.w)}</p>${k.k?`<h3>${E(k.k)}</h3>`:''}`;
@@ -286,9 +297,7 @@ document.addEventListener('click',async e=>{
   if(x=='gr'){const i=GR.indexOf(parseInt(opt.gr)||(eng.matches?19:21))+ +b.dataset.d;if(GR[i]){opt.gr=GR[i]+'px';wende()}}
   if(x=='druck'){$('#dar').hidePopover?.();print()}
   if(x=='nochmal')zustand();
-  if(x=='jh'){const j=+b.dataset.j;ort.jh=ort.jh==j?0:j;landen();ort.la===null?stimme():baum()}
-  if(x=='werke'){ort.alle=!ort.alle;ort.x={};baum();$('[data-x=werke]')?.focus({preventScroll:true})}
-  if(x=='vater'){const a=+b.dataset.r;if(breit.matches&&ort.la!==a)gehe(vurl(ort.v,a),ort.la===null?'push':'ersetze');else{ort.x[a]=b.ariaExpanded!='true';if(ort.alle){ort.alle=false;ort.x={[a]:false}}baum()}}
+  if(x=='jh')jahrhundert(+b.dataset.j)
   if(x=='mehrk'){ort.x['m'+b.dataset.a]=1;baum()}
   if(x=='ruhe'){const n=!lag('ruhe');lag('ruhe',n);b.closest('.vers').classList.toggle('solo',n);b.textContent=n?ort?'Baum zeigen':'Kapitel zeigen':'Nur Text'}
   if(x=='tab'){$$('[data-x=tab]').forEach(t=>{const da=t==b;t.ariaPressed=da;$('#'+t.dataset.t).hidden=!da})}
@@ -296,7 +305,7 @@ document.addEventListener('click',async e=>{
   if(x=='merk'){const da=merk.some(k=>k.id==r.id);merk=da?merk.filter(k=>k.id!=r.id):[...merk,r];lag('merk',merk);b.ariaPressed=!da;b.textContent=da?'Merken':'Gemerkt';melde(da?'Von der Merkliste genommen':'Gemerkt');mz()}
   if(x=='kopie')kopie(b,zitiere(r));if(x=='allekopie')kopie(b,merk.map(zitiere).join('\n\n'));
 });
-document.addEventListener('change',e=>{const t=e.target;if(t.id=='nurk'){ort.k=t.checked;ort.jh=0;ort.la===null?stimme():baum()}if(t.id=='og'){opt.g=t.checked;wende()}if(t.id=='oz'){opt.n=t.checked;wende()}if(t.name=='ot'){opt.t=t.value;wende()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id=='og'){opt.g=t.checked;wende()}if(t.id=='oz'){opt.n=t.checked;wende()}if(t.name=='ot'){opt.t=t.value;wende()}});
 document.addEventListener('submit',e=>{if(e.target.id=='sf'){e.preventDefault();const q=$('#q2').value,a=adresse(q);$('#q2').blur();gehe(a&&a[1]?url(...a):new URL('suche/?q='+encodeURIComponent(q.trim()),ROOT))}if(e.target.id=='vf'){e.preventDefault();vsuche()}});
 document.addEventListener('keydown',e=>{
   if(e.target.matches('input:not([type=checkbox]),select,textarea')||e.altKey||$('#geh').open)return;
