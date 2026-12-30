@@ -26,6 +26,7 @@ python3 -m http.server -d docs
 | `werkzeug/vorstellungen.txt` | längere Vorstellungen, abgeglichen mit Wikipedia: `Name|Artikel|Text` |
 | `docs/<buch>/<kapitel>/index.html` | fertige Seite je Kapitel, ebenso `<buch>/`, `autoren/` und `autor/…` |
 | `docs/app.js`, `docs/stil.css`, `docs/sw.js` | Bedienung, Gestaltung, Offline-Speicher. Von Hand bearbeiten |
+| `docs/film/` | der Film zur Einladung auf der Startseite: `film.mp4`, `film-klein.mp4` fürs Handy, zwei Standbilder. Der Browser merkt sich unter `vs.film`, dass er vorgeschlagen wurde |
 | `werkzeug/bauen.py` | erzeugt die Daten neu aus den Quellen |
 | `werkzeug/seiten.mjs` | erzeugt die HTML-Seiten. Nach jeder Änderung an Daten, Stil oder Skript ausführen: `node werkzeug/seiten.mjs` |
 

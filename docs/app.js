@@ -46,7 +46,7 @@ const ohne=u=>u.origin+u.pathname;let steht=new URL(location);
 const merkLage=()=>{const k=kopfH(),e=ort&&!ort.v&&$$('.v').find(x=>x.getBoundingClientRect().bottom>k+8);lagen.set(steht.href,{y:scrollY,v:scrollY>0&&e?+e.dataset.v:0,d:e?e.getBoundingClientRect().top:0})};
 const zurLage=u=>{const l=lagen.get(u.href),e=l?.v&&vEl(l.v);scrollTo(0,e?scrollY+e.getBoundingClientRect().top-l.d:l?.y||0)};
 async function gehe(u,art='push',stein){
-  u=new URL(u);const my=++lauf;merkLage();
+  u=new URL(u);const my=++lauf;filmZu();merkLage();
   if(ohne(u)==ohne(steht)){if(art=='ersetze')history.replaceState(history.state,'',u);else if(art!='pop')history.pushState({z:[...(history.state?.z||[]),steht.href]},'',u);const q=u.search!=steht.search;steht=u;zaehle();return zustand(q)}
   html.classList.add('laedt');let t;const kb=opt.u&&(u.pathname.slice(ROOT.pathname.length).match(/^([^/]+)\/\d+\/$/)||[])[1];try{[t]=await Promise.all([holSeite(ohne(u)),kb&&hol(`u/${opt.u}/${kb}.json`).catch(()=>{})])}catch{html.classList.remove('laedt');if(my==lauf)location.href=u;return}
   if(my!=lauf)return;html.classList.remove('laedt');
@@ -312,7 +312,7 @@ const zitiere=m=>`${m.x[1]}\n(${m.a}, ${m.o.w}${m.o.k&&m.o.k!=m.o.w?', '+m.o.k:'
 const kopie=async(b,t)=>{const o=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='Kopiert';melde('Kopiert')}catch{b.textContent='Ging nicht'}setTimeout(()=>b.textContent=o,1600)};
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x,s=b.closest('.st'),r=s&&reg[s.dataset.r];if(b.tagName=='A')e.preventDefault();
-  if(x=='gehe')oeffne();if(x=='zu')$('#geh').close();
+  if(x=='film')filmAuf(true);if(x=='spiel')spiele();if(x=='filmzu')filmZu();if(x=='gehe')oeffne();if(x=='zu')$('#geh').close();
   if(x=='buch'){$('#vor').innerHTML=wahl(+b.dataset.i)+'<button class="link" data-x="zurueck">Alle Bücher</button>';$('#vor a').focus()}
   if(x=='zurueck'){$('#q').value='';vorschlag();$('#q').focus()}
   if(x=='gr'){const i=grad()+ +b.dataset.d;if(GR[i]){opt.gr=GR[i]+'px';wende()}}
@@ -329,14 +329,41 @@ document.addEventListener('click',async e=>{
 document.addEventListener('change',e=>{const t=e.target;if(t.id=='og'){opt.g=t.checked;wende()}if(t.name=='ot'){opt.t=t.value;wende()}if(t.name=='ou'){opt.u=t.value==STD?'':t.value;wende()}});
 document.addEventListener('submit',e=>{if(e.target.id=='sf'){e.preventDefault();const q=$('#q2').value,a=adresse(q);$('#q2').blur();gehe(a&&a[1]?url(...a):new URL('suche/?q='+encodeURIComponent(q.trim()),ROOT))}if(e.target.id=='vf'){e.preventDefault();vsuche()}});
 document.addEventListener('keydown',e=>{
-  if(e.target.matches('input:not([type=checkbox]),select,textarea')||e.altKey||$('#geh').open)return;
+  if(e.target.matches('input:not([type=checkbox]),select,textarea')||e.altKey||$('#geh').open||film?.open)return;
   if(e.key=='/'||(e.metaKey||e.ctrlKey)&&e.key=='k'){e.preventDefault();return oeffne()}if(e.metaKey||e.ctrlKey)return;
   const S=$('.vers-auf #stim,.werk-auf #werk');if(!S)return;const liest=S.classList.contains('liest');
   if(e.key=='ArrowRight'||e.key=='ArrowLeft'){const a=S.querySelectorAll(liest?'.bar .pf':'.bk .pf')[e.key=='ArrowRight'?1:0];if(a?.href){e.preventDefault();a.click()}}
   if(e.key=='Escape')(liest&&S.querySelector('.bar a')||S.querySelector('.bk a')).click();
 });
 eng.addEventListener('change',wende);breit.addEventListener('change',()=>{if($('.werk-auf')){werk()}});
-mz();const a0=ohne(steht)==ROOT.href&&alt(location.hash);if(a0)location.replace(a0);else{aufbau();if(ort&&+location.hash.slice(1))html.classList.add('vers-auf');zustand(true)}
+/* Film: Wer zum ersten Mal auf die Startseite kommt, bekommt ihn vorgeschlagen, danach steht er unten auf der Startseite. Geladen wird er erst beim Abspielen. */
+let film=null;
+function filmAuf(sofort){
+  if(!film){
+    document.body.insertAdjacentHTML('beforeend',`<dialog id="film" aria-labelledby="fh"><div class="fo"><h2 id="fh" tabindex="-1" autofocus></h2><button data-x="filmzu">Überspringen</button></div><div class="fb"><video preload="none" tabindex="-1" aria-label="Film: So funktioniert Väterstimmen. Mit Musik, ohne gesprochenen Text."></video></div><div class="fu"><button data-x="spiel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13L18.500 12z"/></svg><span>Film ansehen<small>44 Sekunden, mit Musik</small></span></button><button data-x="filmzu">Direkt zu den Büchern</button></div></dialog>`);
+    film=$('#film');const v=film.querySelector('video');
+    film.addEventListener('cancel',e=>{if(e.target==film){e.preventDefault();filmZu()}});
+    film.addEventListener('close',()=>{lag('film',1);film.classList.remove('an');v.pause();v.controls=false;v.removeAttribute('src');v.load()});
+    v.addEventListener('click',()=>{if(!film.classList.contains('an'))spiele()});
+    v.addEventListener('ended',filmZu);
+    v.addEventListener('error',()=>{if(!v.getAttribute('src'))return;film.classList.remove('an');v.controls=false;v.removeAttribute('src');v.load();$('#fh').textContent='Der Film ließ sich nicht laden.';melde($('#fh').textContent)});
+  }
+  if(film.open)return;
+  const dunkel=opt.t?opt.t=='dark':matchMedia('(prefers-color-scheme:dark)').matches;
+  $('#fh').textContent='Väterstimmen in 44 Sekunden';film.querySelector('video').poster=new URL(`film/bild-${dunkel?'dunkel':'hell'}.webp`,ROOT).href;film.showModal();if(sofort)spiele();
+}
+// Das Bild wächst zur Bühne. Am Handy läuft der Film im Vollbild.
+function spiele(){
+  const v=film.querySelector('video'),a=v.getBoundingClientRect(),handy=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600;
+  lag('film',1);v.src=new URL(`film/film${handy||navigator.connection?.saveData?'-klein':''}.mp4`,ROOT).href;v.controls=true;film.classList.add('an');v.focus({preventScroll:true});
+  v.play().catch(()=>{});if(handy)v.requestFullscreen?.().then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{});
+  const b=v.getBoundingClientRect();if(!ruhig.matches&&v.animate&&b.width)v.animate([{transform:`translate(${a.x+a.width/2-b.x-b.width/2}px,${a.y+a.height/2-b.y-b.height/2}px) scale(${a.width/b.width})`},{transform:'none'}],{duration:360,easing:'cubic-bezier(.5,.05,.15,1)'});
+}
+async function filmZu(){
+  if(!film?.open)return;const v=film.querySelector('video');v.pause();if(document.fullscreenElement)await document.exitFullscreen().catch(()=>{});else if(v.webkitDisplayingFullscreen)v.webkitExitFullscreen();
+  if(!ruhig.matches&&film.animate)await film.animate([{opacity:1},{opacity:0}],{duration:280,easing:'ease-out',fill:'forwards'}).finished.then(a=>{film.close();a.cancel()}).catch(()=>{});film.close();
+}
+mz();const a0=ohne(steht)==ROOT.href&&alt(location.hash);if(a0)location.replace(a0);else{aufbau();if(ort&&+location.hash.slice(1))html.classList.add('vers-auf');zustand(true);if($('#inhalt').dataset.art=='start'&&!lag('film'))filmAuf()}
 if('serviceWorker'in navigator&&(location.protocol=='https:'||location.hostname=='localhost'))addEventListener('load',()=>navigator.serviceWorker.register(new URL('sw.js',ROOT)).catch(()=>{}));
 
 /* Besuche zählen mit GoatCounter, ohne Cookies. Gezählt werden Seite und Vers, nie Suchwörter. Nur auf pateres.ch. */

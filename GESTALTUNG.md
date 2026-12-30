@@ -20,6 +20,7 @@ Gesammelt am 28. Dezember 2026. Rechts steht, was die Seite daraus macht.
 - „Nur Text“ blendet den Baum aus. Am Handy ist der Baum die Übersicht und der Text eine eigene Ansicht.
 - Werke lesen sich im selben Aufbau: links die Kapitel, rechts der Text.
 - Die Startseite ist ein Regal: 27 gleiche Felder in zwei Reihen, die genau einen Bildschirm füllen. Am Handy eine scrollbare Liste mit großen Zeilen.
+- Beim ersten Besuch der Startseite kommt zuerst eine Einladung zum Film, genau einen Bildschirm groß. Er startet nur auf Klick, wird vorher nicht geladen und führt am Ende von selbst zu den Büchern. Danach steht er unten auf der Startseite. Wer direkt bei einem Kapitel ankommt, wird nicht aufgehalten.
 - Ein Buch wächst beim Antippen zur Seite mit einem Feld je Kapitel. Bücher mit nur einem Kapitel öffnen direkt den Text.
 - „Väter“ öffnet neun Spalten, eine je Jahrhundert, gefüllt mit einem Punkt pro Stimme, am Handy neun Zeilen. Ein Tipp öffnet nur dieses Jahrhundert, je Vater ein Feld.
 - Der Kopf ist der Pfad: Buch, Kapitel, Vers. Jedes Feld führt eine Ebene zurück. Am Handy stehen dort nur ein Pfeil zurück und die Stelle.
