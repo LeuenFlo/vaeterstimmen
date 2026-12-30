@@ -366,14 +366,14 @@ async function filmZu(){
 mz();const a0=ohne(steht)==ROOT.href&&alt(location.hash);if(a0)location.replace(a0);else{aufbau();if(ort&&+location.hash.slice(1))html.classList.add('vers-auf');zustand(true);if($('#inhalt').dataset.art=='start'&&!lag('film'))filmAuf()}
 if('serviceWorker'in navigator&&(location.protocol=='https:'||location.hostname=='localhost'))addEventListener('load',()=>navigator.serviceWorker.register(new URL('sw.js',ROOT)).catch(()=>{}));
 
-/* Besuche zählen mit GoatCounter, ohne Cookies. Gezählt werden Seite und Vers, nie Suchwörter. Nur auf vaeterstimmen.ch. Das Konto heißt noch pateres. */
+/* Besuche zählen mit GoatCounter, ohne Cookies. Gezählt werden Seite und Vers, nie Suchwörter. Nur auf vaeterstimmen.ch. */
 let gezaehlt='';
 function zaehle(){
   const g=window.goatcounter,v=+steht.hash.slice(1),p=steht.pathname+(v>0?'#'+v:'');if(!g?.count||p==gezaehlt)return;
   g.count({path:p,title:v>0&&ort?kurz(ort.b,ort.c,v):document.title,...(gezaehlt?{referrer:''}:{})});gezaehlt=p;
 }
 if(location.hostname=='vaeterstimmen.ch'){
-  window.goatcounter={no_onload:true};const s=document.createElement('script');s.async=true;s.dataset.goatcounter='https://pateres.goatcounter.com/count';s.src='https://gc.zgo.at/count.js';
+  window.goatcounter={no_onload:true};const s=document.createElement('script');s.async=true;s.dataset.goatcounter='https://vaeterstimmen.goatcounter.com/count';s.src='https://gc.zgo.at/count.js';
   s.onload=()=>{const g=window.goatcounter,d=g.get_data;g.get_data=x=>({...d(x),q:''});zaehle()};document.head.append(s);
 }
 }
