@@ -340,7 +340,7 @@ eng.addEventListener('change',wende);breit.addEventListener('change',()=>{if($('
 let film=null;
 function filmAuf(sofort){
   if(!film){
-    document.body.insertAdjacentHTML('beforeend',`<dialog id="film" aria-labelledby="fh"><div class="fo"><h2 id="fh" tabindex="-1" autofocus></h2><button data-x="filmzu">Überspringen</button></div><div class="fb"><video preload="none" tabindex="-1" aria-label="Film: So funktioniert Väterstimmen. Mit Musik, ohne gesprochenen Text."></video></div><div class="fu"><button data-x="spiel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13L18.500 12z"/></svg><span>Film ansehen<small>44 Sekunden, mit Musik</small></span></button><button data-x="filmzu">Direkt zu den Büchern</button></div></dialog>`);
+    document.body.insertAdjacentHTML('beforeend',`<dialog id="film" aria-labelledby="fh"><div class="fo"><h2 id="fh" tabindex="-1" autofocus></h2><button data-x="filmzu">Überspringen</button></div><div class="fb"><video preload="none" tabindex="-1" aria-label="Film: So funktioniert Väterstimmen. Mit Musik, ohne gesprochenen Text."></video></div><div class="fu"><button data-x="spiel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13L18.500 12z"/></svg><span>Film ansehen<small>46 Sekunden, mit Musik</small></span></button><button data-x="filmzu">Direkt zu den Büchern</button></div></dialog>`);
     film=$('#film');const v=film.querySelector('video');
     film.addEventListener('cancel',e=>{if(e.target==film){e.preventDefault();filmZu()}});
     film.addEventListener('close',()=>{lag('film',1);film.classList.remove('an');v.pause();v.controls=false;v.removeAttribute('src');v.load()});
@@ -350,7 +350,7 @@ function filmAuf(sofort){
   }
   if(film.open)return;
   const dunkel=opt.t?opt.t=='dark':matchMedia('(prefers-color-scheme:dark)').matches;
-  $('#fh').textContent='Väterstimmen in 44 Sekunden';film.querySelector('video').poster=new URL(`film/bild-${dunkel?'dunkel':'hell'}.webp`,ROOT).href;film.showModal();if(sofort)spiele();
+  $('#fh').textContent='Väterstimmen in 46 Sekunden';film.querySelector('video').poster=new URL(`film/bild-${dunkel?'dunkel':'hell'}.webp`,ROOT).href;film.showModal();if(sofort)spiele();
 }
 // Das Bild wächst zur Bühne. Am Handy läuft der Film im Vollbild.
 function spiele(){
@@ -366,13 +366,13 @@ async function filmZu(){
 mz();const a0=ohne(steht)==ROOT.href&&alt(location.hash);if(a0)location.replace(a0);else{aufbau();if(ort&&+location.hash.slice(1))html.classList.add('vers-auf');zustand(true);if($('#inhalt').dataset.art=='start'&&!lag('film'))filmAuf()}
 if('serviceWorker'in navigator&&(location.protocol=='https:'||location.hostname=='localhost'))addEventListener('load',()=>navigator.serviceWorker.register(new URL('sw.js',ROOT)).catch(()=>{}));
 
-/* Besuche zählen mit GoatCounter, ohne Cookies. Gezählt werden Seite und Vers, nie Suchwörter. Nur auf pateres.ch. */
+/* Besuche zählen mit GoatCounter, ohne Cookies. Gezählt werden Seite und Vers, nie Suchwörter. Nur auf vaeterstimmen.ch. Das Konto heißt noch pateres. */
 let gezaehlt='';
 function zaehle(){
   const g=window.goatcounter,v=+steht.hash.slice(1),p=steht.pathname+(v>0?'#'+v:'');if(!g?.count||p==gezaehlt)return;
   g.count({path:p,title:v>0&&ort?kurz(ort.b,ort.c,v):document.title,...(gezaehlt?{referrer:''}:{})});gezaehlt=p;
 }
-if(location.hostname=='pateres.ch'){
+if(location.hostname=='vaeterstimmen.ch'){
   window.goatcounter={no_onload:true};const s=document.createElement('script');s.async=true;s.dataset.goatcounter='https://pateres.goatcounter.com/count';s.src='https://gc.zgo.at/count.js';
   s.onload=()=>{const g=window.goatcounter,d=g.get_data;g.get_data=x=>({...d(x),q:''});zaehle()};document.head.append(s);
 }
