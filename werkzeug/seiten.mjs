@@ -1,6 +1,6 @@
 // Erzeugt die fertigen HTML-Seiten aus den Daten in docs/. Aufruf: node werkzeug/seiten.mjs
 import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';
-const D=path.resolve(process.argv[2]||path.join(import.meta.dirname,'../docs'))+'/',WEB='https://pateres.ch/';
+const D=path.resolve(process.argv[2]||path.join(import.meta.dirname,'../docs'))+'/',WEB='https://vaeterstimmen.ch/';
 const lies=f=>JSON.parse(fs.readFileSync(D+f)),E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const B=lies('buecher.json'),A=lies('autoren.json'),K=B.flatMap((b,i)=>b.c.map((_,j)=>[i,j+1]));
 const v=crypto.createHash('sha1').update(['app.js','stil.css','sw.js','autoren.json','buecher.json'].map(f=>fs.readFileSync(D+f)).join('')).digest('hex').slice(0,8);
