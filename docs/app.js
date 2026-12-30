@@ -1,5 +1,5 @@
 'use strict';
-// Väterstimmen. Jede Adresse ist eine fertige HTML-Seite. Dieses Skript ergänzt Stimmen, Suche, Merkliste und weiche Seitenwechsel.
+// Patres. Jede Adresse ist eine fertige HTML-Seite. Dieses Skript ergänzt Stimmen, Suche, Merkliste und weiche Seitenwechsel.
 {
 const ROOT=new URL('.',document.currentScript.src),$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],html=document.documentElement;
 const E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -55,7 +55,7 @@ async function gehe(u,art='push',stein){
   const fas=d=>d.querySelector('script[src*="app.js?"]')?.getAttribute('src').split('?')[1];if(fas(doc)!=fas(document)){location.href=u;return}
   const tausch=async()=>{if(art!='pop')history.pushState(null,'',u);steht=u;document.title=doc.title;$('#ort').innerHTML=doc.querySelector('#ort').innerHTML;$('.re nav').innerHTML=doc.querySelector('.re nav').innerHTML;$('#inhalt').replaceWith(document.adoptNode(doc.querySelector('#inhalt')));$('#home').setAttribute('href',ROOT.href);const za=$('#aa');za.setAttribute('href',new URL('einstellungen/',ROOT).href);doc.querySelector('#aa[aria-current]')?za.setAttribute('aria-current','page'):za.removeAttribute('aria-current');mz();aufbau();if(ort&&ort.u!==opt.u)await uebers(ort);if(my!=lauf)return;art=='pop'?zurLage(u):scrollTo(0,0);zaehle();zustand(true)};
   if(document.startViewTransition&&!ruhig.matches){if(!doc.querySelector('.blatt1'))stein=null;if(stein)stein.style.viewTransitionName='blatt';html.classList.toggle('auf',!!stein);const vt=document.startViewTransition(tausch);vt.finished.finally(()=>{if(stein)stein.style.viewTransitionName='';if(my==lauf)html.classList.remove('auf')});vt.ready.catch(()=>{})}else await tausch();
-  if(art!='pop'){$('#inhalt').focus({preventScroll:true});melde(document.title.replace(/ – Väterstimmen$/,''))}
+  if(art!='pop'){$('#inhalt').focus({preventScroll:true});melde(document.title.replace(/ – Patres$/,''))}
 }
 let kam=false,hart=false;addEventListener('popstate',e=>{hart=!!e.hasUAVisualTransition;gehe(location.href,'pop')});
 // Tiefe einer Adresse auf derselben Seite: Text, Vers, Stimme oder Vater, Werk, Kapitel
@@ -97,7 +97,7 @@ async function zustand(neu){
   if(v&&!vor){o.lage=neu?null:scrollY;o.start=v}
   o.v=v;o.autor=au;if(wechsel||!gleich){o.jh=0;o.x={}}
   const war=o.la??null;o.la=la;o.ln=ln
-  lag('ort',{h:url(o.b,o.c,v),n:kurz(o.b,o.c,v)});document.title=(v?kurz(o.b,o.c,v):`${B[o.b].n} ${o.c} mit den Kirchenvätern`)+' – Väterstimmen';
+  lag('ort',{h:url(o.b,o.c,v),n:kurz(o.b,o.c,v)});document.title=(v?kurz(o.b,o.c,v):`${B[o.b].n} ${o.c} mit den Kirchenvätern`)+' – Patres';
   html.classList.toggle('vers-auf',!!v);const vc=$('.vc'),ka=$('.ka1');vc.hidden=!v;vc.textContent=v?'V.\u00a0'+v:'';ka.href=url(o.b,o.c,0,au!==null?'?autor='+s:'');ka.classList.toggle('da',!v);kopfzeile(ortName(o.b,o.c,v),v&&(la===null?ka.href:vurl(v)));if(!v)$('.vp').innerHTML='';
   if(v){html.classList.add('kennt');lag('kennt',1);wechsel||!gleich?vers():stimme();if(wechsel&&la===null)scrollTo(0,0);else if(war!==null&&la===null&&!breit.matches)scrollTo(0,lagen.get(steht.href)||0)}
   else{zeichne();$('#stim').innerHTML='';if(vor){const z=o.start==vor&&gleich?o.lage:null;scrollTo(0,z??scrollY+vEl(vor).getBoundingClientRect().top-kopfH()-60)}}
@@ -249,7 +249,7 @@ let buch=null;
 const ktitel=(t,i)=>{const m=t.match(/^(?:Kapitel|Kap\.)\s*(\d+)\s*[:.–-]?\s*(.*)$/);return m?[m[1],m[2]||'Kapitel '+m[1]]:[i+1,t||'Text']};
 async function werk(){
   const S=$('#werk'),s=S.dataset.s,par=new URLSearchParams(steht.search),nr=+par.get('werk')||0,kap=+par.get('kap')||0,href=steht.href,gilt=()=>steht.href==href&&S.isConnected,m=A[an[s]];
-  if(!nr){html.classList.remove('werk-auf');S.innerHTML='';buch=null;kopfzeile(m.n);document.title=m.n+' – Väterstimmen';scrollTo(0,lagen.get(href)?.y||0);return}
+  if(!nr){html.classList.remove('werk-auf');S.innerHTML='';buch=null;kopfzeile(m.n);document.title=m.n+' – Patres';scrollTo(0,lagen.get(href)?.y||0);return}
   html.classList.add('werk-auf');let W;try{W=await hol(`a/${s}.json`)}catch{if(gilt())S.innerHTML=fehlt;return}if(!gilt())return;
   const w=W[nr-1];if(!w)return gehe(ohne(steht),'ersetze');const N=w[3].length,k=Math.min(N,kap||1),u=(k,n=nr)=>new URL(`autor/${s}/?werk=${n}${k?'&kap='+k:''}`,ROOT).href,liest=!!kap||N==1;
   if(buch!=nr){buch=nr;S.innerHTML=`<aside class="ba"><div class="bk"><a href="${new URL(`autor/${s}/`,ROOT)}">‹ ${E(m.n)}</a></div><div class="wk"><h1 tabindex="-1">${E(w[1])}</h1><p class="kl">${hatUm(m)}</p></div><nav class="bs baum" aria-label="Kapitel">${w[3].map((t,i)=>{const[z,q]=ktitel(t,i);return`<a class="f" data-k="${i+1}" href="${u(i+1)}"><span class="jahr">${z}</span><span class="mi">${E(q)}</span></a>`}).join('')}</nav></aside><section class="rt"><div class="bar"></div><div class="sc"></div></section>`}
@@ -340,7 +340,7 @@ eng.addEventListener('change',wende);breit.addEventListener('change',()=>{if($('
 let film=null;
 function filmAuf(sofort){
   if(!film){
-    document.body.insertAdjacentHTML('beforeend',`<dialog id="film" aria-labelledby="fh"><div class="fo"><h2 id="fh" tabindex="-1" autofocus></h2><button data-x="filmzu">Überspringen</button></div><div class="fb"><video preload="none" tabindex="-1" aria-label="Film: So funktioniert Väterstimmen. Mit Musik, ohne gesprochenen Text."></video></div><div class="fu"><button data-x="spiel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13L18.500 12z"/></svg><span>Film ansehen<small>44 Sekunden, mit Musik</small></span></button><button data-x="filmzu">Direkt zu den Büchern</button></div></dialog>`);
+    document.body.insertAdjacentHTML('beforeend',`<dialog id="film" aria-labelledby="fh"><div class="fo"><h2 id="fh" tabindex="-1" autofocus></h2><button data-x="filmzu">Überspringen</button></div><div class="fb"><video preload="none" tabindex="-1" aria-label="Film: So funktioniert Patres. Mit Musik, ohne gesprochenen Text."></video></div><div class="fu"><button data-x="spiel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13L18.500 12z"/></svg><span>Film ansehen<small>44 Sekunden, mit Musik</small></span></button><button data-x="filmzu">Direkt zu den Büchern</button></div></dialog>`);
     film=$('#film');const v=film.querySelector('video');
     film.addEventListener('cancel',e=>{if(e.target==film){e.preventDefault();filmZu()}});
     film.addEventListener('close',()=>{lag('film',1);film.classList.remove('an');v.pause();v.controls=false;v.removeAttribute('src');v.load()});
@@ -350,7 +350,7 @@ function filmAuf(sofort){
   }
   if(film.open)return;
   const dunkel=opt.t?opt.t=='dark':matchMedia('(prefers-color-scheme:dark)').matches;
-  $('#fh').textContent='Väterstimmen in 44 Sekunden';film.querySelector('video').poster=new URL(`film/bild-${dunkel?'dunkel':'hell'}.webp`,ROOT).href;film.showModal();if(sofort)spiele();
+  $('#fh').textContent='Patres in 44 Sekunden';film.querySelector('video').poster=new URL(`film/bild-${dunkel?'dunkel':'hell'}.webp`,ROOT).href;film.showModal();if(sofort)spiele();
 }
 // Das Bild wächst zur Bühne. Am Handy läuft der Film im Vollbild.
 function spiele(){
@@ -366,13 +366,13 @@ async function filmZu(){
 mz();const a0=ohne(steht)==ROOT.href&&alt(location.hash);if(a0)location.replace(a0);else{aufbau();if(ort&&+location.hash.slice(1))html.classList.add('vers-auf');zustand(true);if($('#inhalt').dataset.art=='start'&&!lag('film'))filmAuf()}
 if('serviceWorker'in navigator&&(location.protocol=='https:'||location.hostname=='localhost'))addEventListener('load',()=>navigator.serviceWorker.register(new URL('sw.js',ROOT)).catch(()=>{}));
 
-/* Besuche zählen mit GoatCounter, ohne Cookies. Gezählt werden Seite und Vers, nie Suchwörter. Nur auf pateres.ch. */
+/* Besuche zählen mit GoatCounter, ohne Cookies. Gezählt werden Seite und Vers, nie Suchwörter. Nur auf patres.ch. Das Konto heißt noch pateres. */
 let gezaehlt='';
 function zaehle(){
   const g=window.goatcounter,v=+steht.hash.slice(1),p=steht.pathname+(v>0?'#'+v:'');if(!g?.count||p==gezaehlt)return;
   g.count({path:p,title:v>0&&ort?kurz(ort.b,ort.c,v):document.title,...(gezaehlt?{referrer:''}:{})});gezaehlt=p;
 }
-if(location.hostname=='pateres.ch'){
+if(location.hostname=='patres.ch'){
   window.goatcounter={no_onload:true};const s=document.createElement('script');s.async=true;s.dataset.goatcounter='https://pateres.goatcounter.com/count';s.src='https://gc.zgo.at/count.js';
   s.onload=()=>{const g=window.goatcounter,d=g.get_data;g.get_data=x=>({...d(x),q:''});zaehle()};document.head.append(s);
 }

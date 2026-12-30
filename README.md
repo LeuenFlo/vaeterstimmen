@@ -1,6 +1,6 @@
-# Väterstimmen
+# Patres
 
-Das Neue Testament, Vers für Vers mit den Kirchenvätern auf Deutsch, dazu alle ihre Werke zum Lesen. Online unter https://pateres.ch/. Eine statische Webseite ohne Server, die fertige Seite liegt in `docs/`. Gestaltung und Richtlinien: [GESTALTUNG.md](GESTALTUNG.md).
+Das Neue Testament, Vers für Vers mit den Kirchenvätern auf Deutsch, dazu alle ihre Werke zum Lesen. Online unter https://patres.ch/. Eine statische Webseite ohne Server, die fertige Seite liegt in `docs/`. Gestaltung und Richtlinien: [GESTALTUNG.md](GESTALTUNG.md).
 
 ## Veröffentlichen mit GitHub Pages
 
