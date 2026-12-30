@@ -47,13 +47,13 @@ const merkLage=()=>{const k=kopfH(),e=ort&&!ort.v&&$$('.v').find(x=>x.getBoundin
 const zurLage=u=>{const l=lagen.get(u.href),e=l?.v&&vEl(l.v);scrollTo(0,e?scrollY+e.getBoundingClientRect().top-l.d:l?.y||0)};
 async function gehe(u,art='push',stein){
   u=new URL(u);const my=++lauf;merkLage();
-  if(ohne(u)==ohne(steht)){if(art=='ersetze')history.replaceState(history.state,'',u);else if(art!='pop')history.pushState({z:[...(history.state?.z||[]),steht.href]},'',u);const q=u.search!=steht.search;steht=u;return zustand(q)}
+  if(ohne(u)==ohne(steht)){if(art=='ersetze')history.replaceState(history.state,'',u);else if(art!='pop')history.pushState({z:[...(history.state?.z||[]),steht.href]},'',u);const q=u.search!=steht.search;steht=u;zaehle();return zustand(q)}
   html.classList.add('laedt');let t;const kb=opt.u&&(u.pathname.slice(ROOT.pathname.length).match(/^([^/]+)\/\d+\/$/)||[])[1];try{[t]=await Promise.all([holSeite(ohne(u)),kb&&hol(`u/${opt.u}/${kb}.json`).catch(()=>{})])}catch{html.classList.remove('laedt');if(my==lauf)location.href=u;return}
   if(my!=lauf)return;html.classList.remove('laedt');
   const doc=new DOMParser().parseFromString(t,'text/html');
   // Neue Fassung der Webseite: einmal ganz laden, damit Programm und Seiten zusammenpassen
   const fas=d=>d.querySelector('script[src*="app.js?"]')?.getAttribute('src').split('?')[1];if(fas(doc)!=fas(document)){location.href=u;return}
-  const tausch=async()=>{if(art!='pop')history.pushState(null,'',u);steht=u;document.title=doc.title;$('#ort').innerHTML=doc.querySelector('#ort').innerHTML;$('.re nav').innerHTML=doc.querySelector('.re nav').innerHTML;$('#inhalt').replaceWith(document.adoptNode(doc.querySelector('#inhalt')));$('#home').setAttribute('href',ROOT.href);const za=$('#aa');za.setAttribute('href',new URL('einstellungen/',ROOT).href);doc.querySelector('#aa[aria-current]')?za.setAttribute('aria-current','page'):za.removeAttribute('aria-current');mz();aufbau();if(ort&&ort.u!==opt.u)await uebers(ort);if(my!=lauf)return;art=='pop'?zurLage(u):scrollTo(0,0);zustand(true)};
+  const tausch=async()=>{if(art!='pop')history.pushState(null,'',u);steht=u;document.title=doc.title;$('#ort').innerHTML=doc.querySelector('#ort').innerHTML;$('.re nav').innerHTML=doc.querySelector('.re nav').innerHTML;$('#inhalt').replaceWith(document.adoptNode(doc.querySelector('#inhalt')));$('#home').setAttribute('href',ROOT.href);const za=$('#aa');za.setAttribute('href',new URL('einstellungen/',ROOT).href);doc.querySelector('#aa[aria-current]')?za.setAttribute('aria-current','page'):za.removeAttribute('aria-current');mz();aufbau();if(ort&&ort.u!==opt.u)await uebers(ort);if(my!=lauf)return;art=='pop'?zurLage(u):scrollTo(0,0);zaehle();zustand(true)};
   if(document.startViewTransition&&!ruhig.matches){if(!doc.querySelector('.blatt1'))stein=null;if(stein)stein.style.viewTransitionName='blatt';html.classList.toggle('auf',!!stein);const vt=document.startViewTransition(tausch);vt.finished.finally(()=>{if(stein)stein.style.viewTransitionName='';if(my==lauf)html.classList.remove('auf')});vt.ready.catch(()=>{})}else await tausch();
   if(art!='pop'){$('#inhalt').focus({preventScroll:true});melde(document.title.replace(/ – Väterstimmen$/,''))}
 }
@@ -338,4 +338,15 @@ document.addEventListener('keydown',e=>{
 eng.addEventListener('change',wende);breit.addEventListener('change',()=>{if($('.werk-auf')){werk()}});
 mz();const a0=ohne(steht)==ROOT.href&&alt(location.hash);if(a0)location.replace(a0);else{aufbau();if(ort&&+location.hash.slice(1))html.classList.add('vers-auf');zustand(true)}
 if('serviceWorker'in navigator&&(location.protocol=='https:'||location.hostname=='localhost'))addEventListener('load',()=>navigator.serviceWorker.register(new URL('sw.js',ROOT)).catch(()=>{}));
+
+/* Besuche zählen mit GoatCounter, ohne Cookies. Gezählt werden Seite und Vers, nie Suchwörter. Nur auf pateres.ch. */
+let gezaehlt='';
+function zaehle(){
+  const g=window.goatcounter,v=+steht.hash.slice(1),p=steht.pathname+(v>0?'#'+v:'');if(!g?.count||p==gezaehlt)return;
+  g.count({path:p,title:v>0&&ort?kurz(ort.b,ort.c,v):document.title,...(gezaehlt?{referrer:''}:{})});gezaehlt=p;
+}
+if(location.hostname=='pateres.ch'){
+  window.goatcounter={no_onload:true};const s=document.createElement('script');s.async=true;s.dataset.goatcounter='https://pateres.goatcounter.com/count';s.src='https://gc.zgo.at/count.js';
+  s.onload=()=>{const g=window.goatcounter,d=g.get_data;g.get_data=x=>({...d(x),q:''});zaehle()};document.head.append(s);
+}
 }
