@@ -378,7 +378,7 @@ eng.addEventListener('change',wende);breit.addEventListener('change',()=>{if($('
 let film=null;
 function filmAuf(sofort){
   if(!film){
-    document.body.insertAdjacentHTML('beforeend',`<dialog id="film" aria-labelledby="fh"><div class="fo"><h2 id="fh" tabindex="-1" autofocus></h2><button data-x="filmzu">Überspringen</button></div><div class="fb"><video preload="none" tabindex="-1" aria-label="Film: So funktioniert Väterstimmen. Mit Musik, ohne gesprochenen Text."></video></div><div class="fu"><button data-x="spiel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13L18.500 12z"/></svg><span>Film ansehen<small>52 Sekunden, mit Musik</small></span></button><button data-x="filmzu">Direkt zu den Büchern</button></div></dialog>`);
+    document.body.insertAdjacentHTML('beforeend',`<dialog id="film" aria-labelledby="fh"><div class="fo"><h2 id="fh" tabindex="-1" autofocus></h2><button data-x="filmzu">Überspringen</button></div><div class="fb"><video preload="none" tabindex="-1" aria-label="Film: So funktioniert Väterstimmen. Mit Musik, ohne gesprochenen Text."></video></div><div class="fu"><button data-x="spiel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13L18.500 12z"/></svg><span>Film ansehen<small>51 Sekunden, mit Musik</small></span></button><button data-x="filmzu">Direkt zu den Büchern</button></div></dialog>`);
     film=$('#film');const v=film.querySelector('video');
     film.addEventListener('cancel',e=>{if(e.target==film){e.preventDefault();filmZu()}});
     film.addEventListener('close',()=>{lag('film',1);film.classList.remove('an');v.pause();v.controls=false;v.removeAttribute('src');v.load()});
@@ -388,7 +388,7 @@ function filmAuf(sofort){
   }
   if(film.open)return;
   const dunkel=opt.t?opt.t=='dark':matchMedia('(prefers-color-scheme:dark)').matches;
-  $('#fh').textContent='Väterstimmen in 52 Sekunden';film.querySelector('video').poster=new URL(`film/bild-${dunkel?'dunkel':'hell'}.webp`,ROOT).href;film.showModal();if(sofort)spiele();
+  $('#fh').textContent='Väterstimmen in 51 Sekunden';film.querySelector('video').poster=new URL(`film/bild-${dunkel?'dunkel':'hell'}.webp`,ROOT).href;film.showModal();if(sofort)spiele();
 }
 // Das Bild wächst zur Bühne. Am Handy läuft der Film im Vollbild.
 function spiele(){
