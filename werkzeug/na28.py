@@ -6,7 +6,7 @@ from collections import Counter
 from pathlib import Path
 A=Path(sys.argv[1])/'data/sblgntapp/text';D=Path(__file__).parent.parent/'docs'
 F='Matt Mark Luke John Acts Rom 1Cor 2Cor Gal Eph Phil Col 1Thess 2Thess 1Tim 2Tim Titus Phlm Heb Jas 1Pet 2Pet 1John 2John 3John Jude Rev'.split()
-B=json.loads((D/'buecher.json').read_text());SIG=r'(?:⟦?\[?(?:WH(?:marg|app)?|Treg(?:marg)?|NA2[78]|NA|RP|NIV|Holmes|TR|ECM\*?)\]?⟧?)'
+B=json.loads((D/'buecher.json').read_text());SIG=r'(?:⟦?\[?(?:WH(?:marg|app)?|Treg(?:marg)?|NA2[78]|NA|RP|NIV|Holmes|TR|ECM\*?|em)\]?⟧?)'
 glatt=lambda s:' '.join(re.sub(r'[^\w ]',' ',''.join(c for c in U.normalize('NFD',s.replace('ʼ','').replace('’','')) if not U.combining(c)).lower()).split())
 def teile(s):
     """„Lesart SIGEL SIGEL; Lesart SIGEL“ in (Lesart, Sigel) zerlegen"""
