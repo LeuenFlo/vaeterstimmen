@@ -90,7 +90,8 @@ const GRI=`<p>Das Neue Testament ist in Tausenden Handschriften überliefert, di
 <dt>Nestle-Aland</dt><dd>Die wissenschaftliche Standardausgabe, zurzeit in der 28. Auflage (NA28). Sie übernimmt nach und nach den Text der großen Editio Critica Maior.</dd></dl>
 <h3>Die Unterschiede</h3><p>An rund 550 Stellen liest der SBLGNT anders als NA28. Meist geht es um Kleinigkeiten wie die Wortstellung oder einen Artikel, selten um den Sinn:</p>
 <table><thead><tr><td></td><th scope="col">SBLGNT</th><th scope="col">Nestle-Aland</th></tr></thead><tbody>${[['mk',1,1,'Mk 1,1','„Jesus Christus“','„Jesus Christus, Sohn Gottes“'],['mk',1,41,'Mk 1,41','Jesus wird „zornig“','Jesus hat „Mitleid“'],['joh',1,34,'Joh 1,34','„der Erwählte Gottes“','„der Sohn Gottes“']].map(([b,c,v,n,x,y])=>`<tr><th scope="row"><a href="../${b}/${c}/#${v}">${n}</a></th><td>${x}</td><td>${y}</td></tr>`).join('')}</tbody></table>
-<p>Darum passt das Griechische manchmal nicht genau zur Übersetzung darüber.</p>`;
+<p>Darum passt das Griechische manchmal nicht genau zur Übersetzung darüber.</p>
+<p>Für Jakobus bis Judas listet die SBL ihre 39 Abweichungen von der Editio Critica Maior selbst auf: <a href="https://www.sbl-site.org/resources/digital-texts/sbl-greek-new-testament/" target="_blank" rel="noopener">SBL-Seite, PDF „Back“</a></p>`;
 seite('einstellungen/',{titel:'Einstellungen – Väterstimmen',text:'Übersetzung, griechischer Text, Schriftgröße und Farben einstellen.',art:'einstellungen',index:false,ort:pfad(['Einstellungen','']),haupt:`<div class="blatt1">${titel('Einstellungen','../','zurück')}<div class="einst">
 <section class="wa" aria-label="Lesen">
 <div class="ze"><h2 id="lg">Schriftgröße</h2><div class="stu" role="group" aria-labelledby="lg"><button data-x="gr" data-d="-1" aria-label="Kleiner">A</button><output id="gz">21</output><button data-x="gr" data-d="1" aria-label="Größer">A</button></div></div>
