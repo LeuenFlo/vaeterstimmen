@@ -19,7 +19,7 @@ const melde=t=>{$('#melde').textContent=t};
 /* Feste Teile: Gehe-zu-Dialog, Meldungen */
 document.body.insertAdjacentHTML('beforeend',`<div id="melde" class="sr" role="status"></div><div id="buehne" aria-hidden="true" inert></div>
 <dialog id="geh" aria-label="Stelle, Wort oder Vater suchen"><form method="dialog"><label class="sr" for="q">Stelle, Wort oder Vater</label><input id="q" type="search" placeholder="Röm 8,28, Weinstock, Augustinus …" autocomplete="off" spellcheck="false" enterkeyhint="go"><button value="zu" aria-label="Schließen" type="button" data-x="zu">Schließen</button></form><div id="vor"></div></dialog>`);
-const GR=[17,19,21,23,26,30],grad=()=>GR.indexOf(parseInt(opt.gr)||(eng.matches?19:21)),STD='menge',UE={'':'Menge-Bibel 1939',elberfelder:'Elberfelder Bibel 1905',leonberger:'Leonberger Bibel',zuercher:'Zürcher Bibel 1931',luther:'Lutherbibel 1912',vulgata:'Vulgata Clementina'},SPL={vulgata:'la'};
+const GR=[17,19,21,23,26,30],grad=()=>GR.indexOf(parseInt(opt.gr)||(eng.matches?19:21)),STD='menge',UE={'':'Menge-Bibel 1939',elberfelder:'Elberfelder Bibel 1905',leonberger:'Leonberger Bibel 2017',zuercher:'Zürcher Bibel 1931',luther:'Lutherbibel 1912',vulgata:'Vulgata Clementina 1592'},SPL={vulgata:'la'};
 if(!(opt.u in UE))opt.u=''; // auch wer Menge schon gewählt hatte
 delete opt.n;
 const wende=()=>{html.classList.toggle('gk',opt.g);html.classList.toggle('ueb',!!opt.u);opt.t?html.dataset.theme=opt.t:delete html.dataset.theme;opt.gr?html.style.setProperty('--gr',opt.gr):html.style.removeProperty('--gr');lag('opt',opt);einst()};
@@ -32,7 +32,7 @@ async function uebers(o){
   if(o.u===opt.u)return;const u=opt.u,F=$('.fl');let U=null;if(u)try{U=(await hol(`u/${u}/${B[o.b].s}.json`))[o.c-1]}catch{melde('Die gewählte Übersetzung ließ sich nicht laden.')}
   if(ort!=o)return;o.u=u;
   if(U)o.T.forEach(x=>{const e=vEl(x.v),t=U[x.v-1]||'',n=document.createElement(t?'span':'em');if(t)n.className='t';x.t=n.textContent=t||'In dieser Ausgabe steht dieser Vers nicht für sich.';e.querySelector('.t,em').replaceWith(n);e.classList.toggle('w',dicht(x))});
-  F.dataset.u=u;F.lang=U&&SPL[u]||'de';const q=$('.ueq a');if(q)q.textContent=U||!u?UE[u]:UE[''];
+  F.dataset.u=u;F.lang=U&&SPL[u]||'de';o.ausg=U?u:'';const q=$('.ueq a');if(q)q.textContent=UE[o.ausg];
 }
 wende();
 const mz=()=>$$('.mz').forEach(e=>{e.textContent=merk.length;e.hidden=!merk.length});
@@ -195,7 +195,7 @@ function vers(){
   const reihen=J.map(j=>{const L=zu(j);return `<section class="jr" data-j="${j}"><button class="jk" data-x="jh" data-j="${j}" aria-expanded="false" ${L.length?'':'disabled'} aria-label="${jt(j)}, ${zahl(L.length,'Stimme','Stimmen')}"><span>${jt(j)}</span><span class="jp">${L.map(q=>`<i data-i="${q.i}" data-a="${q.a}"></i>`).join('')}</span></button><div class="baum"></div></section>`}).join(''),jn=J.filter(j=>j<99&&zu(j).length).length;
   $('.vp').innerHTML=pf(-1,'‹','Voriger Vers')+pf(1,'›','Nächster Vers');
   $('#stim').innerHTML=`<aside class="ba"><div class="bk"><a href="${url(o.b,o.c,0,o.autor!==null?'?autor='+A[o.autor].s:'')}">‹ ${E(B[o.b].n)} ${o.c}</a><span>${pf(-1,'‹','Voriger Vers')}${pf(1,'›','Nächster Vers')}</span></div>${o.nur&&n>1?`<div class="kn"><a data-zu href="${url(o.b,o.c,o.v)}">Alle ${n} Stimmen zeigen</a></div>`:''}<nav class="bs jre" aria-label="Stimmen nach Jahrhundert">${reihen}</nav></aside>
-<section class="rt"><div class="vs"><div class="vo"><h1 tabindex="-1">${E(B[o.b].n)} ${o.c},${o.v}</h1><button class="ruhe" data-x="ruhe"></button></div><p class="vt${dicht(x)?' w':''}"${SPL[o.u]?` lang="${SPL[o.u]}"`:''}>${E(x.t)}</p>${x.g?`<p class="gk" lang="grc">${E(x.g)}</p>`:''}<p class="kl anz">${x.a?o.D?o.nur?`Nur ${E(A[o.autor].n)}`:n>1?`${n} Stimmen${jn?` aus ${zahl(jn,'Jahrhundert','Jahrhunderten')}`:''}`:'1 Stimme':'':'Zu diesem Vers gibt es in der Sammlung keine Stimme.'}</p></div><div class="bar"></div><div class="sc"></div></section>`;
+<section class="rt"><div class="vs"><div class="vo"><h1 tabindex="-1">${E(B[o.b].n)} ${o.c},${o.v}</h1><button class="ruhe" data-x="ruhe"></button></div><p class="vt${dicht(x)?' w':''}"${SPL[o.u]?` lang="${SPL[o.u]}"`:''}>${E(x.t)}</p>${x.g?`<p class="gk" lang="grc">${E(x.g)}</p>`:''}<p class="kl que"><a href="${new URL('hinweise/',ROOT).href}"><span class="sr">Quelle: </span>${UE[o.ausg||'']}${x.g?'<span class="gq"> · Griechisch: SBLGNT</span>':''}</a></p><p class="kl anz">${x.a?o.D?o.nur?`Nur ${E(A[o.autor].n)}`:n>1?`${n} Stimmen${jn?` aus ${zahl(jn,'Jahrhundert','Jahrhunderten')}`:''}`:'1 Stimme':'':'Zu diesem Vers gibt es in der Sammlung keine Stimme.'}</p></div><div class="bar"></div><div class="sc"></div></section>`;
   stimme();
 }
 // Links: Ein Jahrhundert ist offen und zeigt seine Väter mit allen Werken, die anderen sind schmale Zeilen

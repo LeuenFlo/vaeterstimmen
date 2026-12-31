@@ -25,6 +25,7 @@ Gesammelt am 28. Dezember 2026. Rechts steht, was die Seite daraus macht.
 - „Väter“ öffnet neun Spalten, eine je Jahrhundert, gefüllt mit einem Punkt pro Stimme, am Handy neun Zeilen. Ein Tipp öffnet nur dieses Jahrhundert, je Vater ein Feld.
 - Der Kopf ist der Pfad: Buch, Kapitel, Vers. Jedes Feld führt eine Ebene zurück. Am Handy stehen dort nur ein Pfeil zurück und die Stelle.
 - Links und rechts vom Text liegen das vorige und das nächste Kapitel, am Handy als Pfeile im Kopf.
+- Unter dem geöffneten Vers steht klein die Ausgabe, mit Griechisch auch SBLGNT. Ein Klick führt zu den Quellen mit allen Lizenzen.
 - Wer am Gerät Bewegung reduziert, bekommt keine Übergänge.
 
 Vorbilder: Sefaria (Vers antippen, Kommentare dazu), NeuBible (Ruhe und Typografie), Reader's Bibles (Text ohne Ablenkung).
