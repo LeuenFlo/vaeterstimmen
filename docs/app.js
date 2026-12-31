@@ -357,7 +357,15 @@ document.addEventListener('click',async e=>{
   if(x=='kopie')kopie(b,zitiere(r));if(x=='allekopie')kopie(b,merk.map(zitiere).join('\n\n'));
 });
 document.addEventListener('change',e=>{const t=e.target;if(t.id=='og'){opt.g=t.checked;wende()}if(t.name=='ot'){opt.t=t.value;wende()}if(t.name=='ou'){opt.u=t.value==STD?'':t.value;wende()}});
-document.addEventListener('submit',e=>{if(e.target.id=='sf'){e.preventDefault();const q=$('#q2').value,a=adresse(q);$('#q2').blur();gehe(a&&a[1]?url(...a):new URL('suche/?q='+encodeURIComponent(q.trim()),ROOT))}if(e.target.id=='vf'){e.preventDefault();vsuche()}});
+// Kontakt: Die Nachricht geht an Formspree. Ohne Skript schickt der Browser das Formular selbst ab.
+async function senden(f){
+  const s=$('#ks'),b=f.querySelector('button');if(b.disabled)return;if(!f.message.value.trim()){s.textContent='Schreib zuerst eine Nachricht.';return f.message.focus()}
+  b.disabled=true;s.textContent='Wird gesendet …';
+  try{const a=await fetch(f.action,{method:'POST',body:new FormData(f),headers:{Accept:'application/json'},signal:AbortSignal.timeout(20000)});if(!a.ok)throw a.status;
+    const p=document.createElement('p');p.id='ks';p.tabIndex=-1;p.textContent='Danke, deine Nachricht ist angekommen.';f.replaceWith(p);p.focus()}
+  catch(x){b.disabled=false;s.textContent=x===422?'Bitte prüfe deine E-Mail-Adresse.':'Das hat nicht geklappt. Dein Text ist noch da, versuche es später noch einmal.'}
+}
+document.addEventListener('submit',e=>{if(e.target.id=='kf'){e.preventDefault();senden(e.target)}if(e.target.id=='sf'){e.preventDefault();const q=$('#q2').value,a=adresse(q);$('#q2').blur();gehe(a&&a[1]?url(...a):new URL('suche/?q='+encodeURIComponent(q.trim()),ROOT))}if(e.target.id=='vf'){e.preventDefault();vsuche()}});
 document.addEventListener('keydown',e=>{
   if(e.target.matches('input:not([type=checkbox]),select,textarea')||e.altKey||$('#geh').open||film?.open)return;
   if(e.key=='/'||(e.metaKey||e.ctrlKey)&&e.key=='k'){e.preventDefault();return oeffne()}if(e.metaKey||e.ctrlKey)return;
