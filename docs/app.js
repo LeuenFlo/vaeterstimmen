@@ -84,9 +84,11 @@ const datei=o=>`v/${B[o.b].s}-${o.c}.json`,vEl=v=>$(`.v[data-v="${v}"]`),kopfH=(
 const verse=()=>ort.autor===null||!ort.D?null:new Set(ort.D.filter(o=>o.a===ort.autor).flatMap(o=>o.v.map(x=>x[0])));
 // Kommentarstelle: Das Werk behandelt dieses Buch. Rückgriff: Der Vers kommt in einem anderen Werk vor.
 const ausleger=v=>new Set(ort.D.filter(o=>o.g&&o.v.some(x=>x[0]==v)).map(o=>o.a));
+const zahlen=L=>{const K=L.flatMap(q=>q.K),a=K.filter(k=>k.o.g).length;return[a,K.length-a]}; // Kommentarstellen und Rückgriffe
 const art2=(a,b)=>[a&&zahl(a,'Kommentarstelle','Kommentarstellen'),b&&zahl(b,'Rückgriff','Rückgriffe')].filter(Boolean);
 // Autoren eines Verses: zuerst die Ausleger, dann nach Todesjahr. Die Punkte am Rand stehen in derselben Reihenfolge.
-const autoren=(v,G=ausleger(v))=>[...new Set(ort.D.filter(o=>o.v.some(x=>x[0]==v)).map(o=>o.a))].sort((p,q)=>G.has(q)-G.has(p)||(A[p].y||9999)-(A[q].y||9999)||(A[p].n<A[q].n?-1:1));
+const zeitlich=(p,q)=>p==q?0:(A[p].y||9999)-(A[q].y||9999)||(A[p].n<A[q].n?-1:1);
+const autoren=(v,G=ausleger(v))=>[...new Set(ort.D.filter(o=>o.v.some(x=>x[0]==v)).map(o=>o.a))].sort((p,q)=>G.has(q)-G.has(p)||zeitlich(p,q));
 async function zustand(neu){
   await grund;const art=$('#inhalt').dataset.art;
   if(art=='merkliste')return liste();if(art=='suche')return suche();
@@ -212,21 +214,25 @@ function vers(){
   o.nur=o.autor!==null&&m.has(o.autor);o.L=o.nur?o.alleL.filter(q=>q.a===o.autor):o.alleL;
   const h=o.nur?verse():null,nb=d=>{for(let v=o.v+d;v>0&&v<=o.T.length;v+=d)if(!h||h.has(v))return v;return 0},pf=(d,t,l)=>{const v=nb(d);return v?`<a class="pf" data-zu href="${vurl(v)}" aria-label="${l}: ${kurz(o.b,o.c,v)}">${t}</a>`:`<span class="pf aus">${t}</span>`},n=o.alleL.length,J=[1,2,3,4,5,6,7,8,99].filter(j=>j>1&&j<99||o.alleL.some(q=>datum(A[q.a])==j)),zu=j=>o.L.filter(q=>datum(A[q.a])==j);
   if(o.nur&&!o.jh)o.jh=datum(A[o.autor]);
-  const reihen=J.map(j=>{const L=zu(j);return `<section class="jr" data-j="${j}"><button class="jk" data-x="jh" data-j="${j}" aria-expanded="false" ${L.length?'':'disabled'} aria-label="${[jt(j),...L.length?art2(L.filter(q=>q.g).length,L.filter(q=>!q.g).length):['keine Stimme']].join(', ')}"><span>${jt(j)}</span><span class="jp">${L.map(q=>`<i${q.g?'':' class="w"'} data-i="${q.i}" data-a="${q.a}"></i>`).join('')}</span></button><div class="baum"></div></section>`}).join(''),nA=o.alleL.filter(q=>q.g).length;
+  const reihen=J.map(j=>{const L=zu(j);return `<section class="jr" data-j="${j}"><button class="jk" data-x="jh" data-j="${j}" aria-expanded="false" ${L.length?'':'disabled'} aria-label="${[jt(j),zahl(L.length,'Stimme','Stimmen'),...art2(...zahlen(L))].join(', ')}"><span>${jt(j)}</span><span class="jp">${L.map(q=>`<i${q.g?'':' class="w"'} data-i="${q.i}" data-a="${q.a}"></i>`).join('')}</span></button><div class="baum"></div></section>`}).join(''),[nA,nB]=zahlen(o.alleL);
   $('.vp').innerHTML=pf(-1,'‹','Voriger Vers')+pf(1,'›','Nächster Vers');
   $('#stim').innerHTML=`<aside class="ba"><div class="bk"><a href="${url(o.b,o.c,0,o.autor!==null?'?autor='+A[o.autor].s:'')}">‹ ${E(B[o.b].n)} ${o.c}</a><span>${pf(-1,'‹','Voriger Vers')}${pf(1,'›','Nächster Vers')}</span></div>${o.nur&&n>1?`<div class="kn"><a data-zu href="${url(o.b,o.c,o.v)}">Alle ${n} Stimmen zeigen</a></div>`:''}<nav class="bs jre" aria-label="Stimmen nach Jahrhundert">${reihen}</nav></aside>
-<section class="rt"><div class="vs"><div class="vo"><h1 tabindex="-1">${E(B[o.b].n)} ${o.c},${o.v}</h1><button class="ruhe" data-x="ruhe"></button></div><p class="vt${dicht(x)?' w':''}"${SPL[o.u]?` lang="${SPL[o.u]}"`:''}>${E(x.t)}</p>${x.g?`<p class="gk" lang="grc">${griech(x)}</p>`:B[o.b].s=='joh'&&(o.c==7&&o.v==53||o.c==8&&o.v<12)?`<p class="gk">${'Der SBLGNT hat Johannes 7,53–8,11 nicht im Haupttext, weil der Abschnitt in den ältesten Handschriften fehlt.'}</p>`:''}<p class="kl que"><a href="${new URL('einstellungen/',ROOT).href}"><span class="sr">Übersetzung ändern: </span>${UE[o.ausg||'']}${x.g?'<span class="gq"> · Griechisch: SBLGNT</span>':''}</a></p><p class="kl anz">${x.a?o.D?o.nur?`Nur ${E(A[o.autor].n)}`:`${nA?`<span><i></i>${art2(nA,0)}</span>`:''}${n>nA?`<span><i class="w"></i>${art2(0,n-nA)}</span>`:''}`:'':'Zu diesem Vers gibt es in der Sammlung keine Stimme.'}</p></div><div class="bar"></div><div class="sc"></div></section>`;
+<section class="rt"><div class="vs"><div class="vo"><h1 tabindex="-1">${E(B[o.b].n)} ${o.c},${o.v}</h1><button class="ruhe" data-x="ruhe"></button></div><p class="vt${dicht(x)?' w':''}"${SPL[o.u]?` lang="${SPL[o.u]}"`:''}>${E(x.t)}</p>${x.g?`<p class="gk" lang="grc">${griech(x)}</p>`:B[o.b].s=='joh'&&(o.c==7&&o.v==53||o.c==8&&o.v<12)?`<p class="gk">${'Der SBLGNT hat Johannes 7,53–8,11 nicht im Haupttext, weil der Abschnitt in den ältesten Handschriften fehlt.'}</p>`:''}<p class="kl que"><a href="${new URL('einstellungen/',ROOT).href}"><span class="sr">Übersetzung ändern: </span>${UE[o.ausg||'']}${x.g?'<span class="gq"> · Griechisch: SBLGNT</span>':''}</a></p><p class="kl anz">${x.a?o.D?o.nur?`Nur ${E(A[o.autor].n)}`:`<span>${zahl(n,'Stimme','Stimmen')}</span>${nA?`<span><i></i>${art2(nA,0)}</span>`:''}${nB?`<span><i class="w"></i>${art2(0,nB)}</span>`:''}`:'':'Zu diesem Vers gibt es in der Sammlung keine Stimme.'}</p></div><div class="bar"></div><div class="sc"></div></section>`;
   stimme();
+}
+// Ein Vater mit seinen Stellen einer Art. K: [Stelle, Nummer in der Adresse]. Wer beides hat, steht zweimal.
+function feld(q,K,g){
+  const o=ort,m=A[q.a],ein=K.length==1,da=o.la===q.a,x=K.findIndex(([,i])=>da&&i==o.ln),r=i=>q.a+(i?'-'+i:''),s='m'+q.a+'-'+g,N=o.x[s]||x>7?K.length:Math.min(K.length,K.length>9?8:9);
+  return `<a class="f" data-r="${ein||g?r(K[0][1]):q.a+'-w'}" href="${vurl(o.v,q.a,K[0][1])}"${ein&&!x?' aria-current="true"':''}><span class="jahr">${m.y||'–'}</span><span class="mi"><b>${E(m.n)}${!g&&q.g?'<span class="wei1">, weitere Stellen</span>':''}</b>${ein?`<span class="un">${E(K[0][0].o.w)}</span>`:''}</span></a>`+(ein?'':`<div class="ks">${K.slice(0,N).map(([k,i])=>`<a class="k" data-r="${q.a}-${i}" href="${vurl(o.v,q.a,i)}"${da&&i==o.ln?' aria-current="true"':''}><b>${E(k.o.w)}</b>${k.o.k&&k.o.k!=k.o.w?`<span class="un">${E(k.o.k)}</span>`:''}</a>`).join('')}${N<K.length?`<button class="k" data-x="mehrk" data-a="${s}">Alle ${K.length} Stellen zeigen</button>`:''}</div>`);
 }
 // Links: Ein Jahrhundert ist offen und zeigt seine Väter mit allen Werken, die anderen sind schmale Zeilen
 function baum(){
   const o=ort,akt=document.activeElement?.dataset?.r;$('#stim .jre').classList.toggle('auf',!!o.jh);
   for(const S of $$('#stim .jr')){const j=+S.dataset.j,auf=o.jh==j;S.classList.toggle('offen',auf);S.querySelector('.jk').ariaExpanded=auf;let h='';
-    if(auf){const R=o.L.filter(q=>datum(A[q.a])==j),nA=R.filter(q=>q.g).length,nB=R.length-nA,zu=nA&&!o.x.w;for(const[i,q]of R.entries()){
-      if(i==nA&&!o.nur)h+=nA?`<button class="bez" data-x="bez" data-r="bez" aria-expanded="${!zu}"><i aria-hidden="true">${zu?'+':'–'}</i>${art2(0,nB)}</button>`:`<p class="bez">${art2(0,nB)}</p>`;
-      if(i>=nA&&zu)break;const m=A[q.a],K=q.K,da=o.la===q.a,ein=K.length==1;
-      h+=`<a class="f" data-r="${q.a}" href="${vurl(o.v,q.a)}"${da&&ein?' aria-current="true"':''}><span class="jahr">${m.y||'–'}</span><span class="mi"><b>${E(m.n)}</b>${ein?`<span class="un">${E(K[0].o.w)}</span>`:''}</span></a>`;
-      if(!ein){const N=o.x['m'+q.a]||da&&o.ln>7?K.length:Math.min(K.length,K.length>9?8:9);h+=`<div class="ks">${K.slice(0,N).map((k,i)=>`<a class="k" data-r="${q.a}-${i}" href="${vurl(o.v,q.a,i)}"${da&&i==o.ln?' aria-current="true"':''}><b>${E(k.o.w)}</b>${k.o.k&&k.o.k!=k.o.w?`<span class="un">${E(k.o.k)}</span>`:''}</a>`).join('')}${N<K.length?`<button class="k" data-x="mehrk" data-a="${q.a}">Alle ${K.length} Stellen zeigen</button>`:''}</div>`}}}
+    if(auf){const R=o.L.filter(q=>datum(A[q.a])==j).sort((p,q)=>zeitlich(p.a,q.a)),teil=g=>R.map(q=>[q,q.K.flatMap((k,i)=>!k.o.g==!g?[[k,i]]:[])]).filter(([,K])=>K.length),G=teil(1),W=teil(0),nW=W.reduce((s,[,K])=>s+K.length,0),zu=G.length&&!o.x.w;
+      h=G.map(([q,K])=>feld(q,K,1)).join('');
+      if(W.length&&(G.length||!o.nur))h+=G.length?`<button class="bez" data-x="bez" data-r="bez" aria-expanded="${!zu}"><i aria-hidden="true">${zu?'+':'–'}</i>${art2(0,nW)}</button>`:`<p class="bez">${art2(0,nW)}</p>`;
+      if(!zu)h+=W.map(([q,K])=>feld(q,K,0)).join('')}
     S.querySelector('.baum').innerHTML=h}
   if(akt)$(`#stim .jre [data-r="${akt}"]`)?.focus({preventScroll:true});
   $$('#stim .jp i').forEach(i=>{i.classList.toggle('an',+i.dataset.a===o.la);i.classList.toggle('fremd',o.la!==null&&+i.dataset.a!==o.la)});
@@ -251,12 +257,12 @@ function zurStelle(){
 function imBaum(){const b=$('.vers .bs'),z=b?.querySelector('[aria-current=true]');if(!z||!breit.matches)return;const o=z.getBoundingClientRect().top-b.getBoundingClientRect().top;if(o<10||o>b.clientHeight-60)b.scrollTop+=o-b.clientHeight/3}
 async function stimme(){
   const o=ort,S=$('#stim'),e=S.querySelector('.sc'),f=o.la===null?null:o.L.find(q=>q.a===o.la)||o.alleL.find(q=>q.a===o.la);if(o.D&&!f)o.la=null;if(f&&!f.K[o.ln])o.ln=0;
-  if(f){const j=datum(A[f.a]);if(!f.g)o.x.w=1;else if(o.jh!=j)o.x.w=0;o.jh=j}
+  if(f){const j=datum(A[f.a]);if(!f.K[o.ln].o.g)o.x.w=1;else if(o.jh!=j)o.x.w=0;o.jh=j}
   const liest=o.la!==null,ruhe=!!lag('ruhe'),V=[...S.querySelectorAll('.vs h1,.vs .vt')],tun=()=>{S.className='vers'+(liest?' liest':' frei')+(liest&&ruhe?' solo':'')};S.querySelector('.ruhe').textContent=ruhe?'Baum zeigen':'Nur Text';
   // Der Vers steht in der Mitte und rückt nach oben, sobald eine Stimme offen ist
   if(breit.matches&&/liest|frei/.test(S.className)&&S.classList.contains('liest')!=liest){V.forEach(e=>e.dataset.fs=getComputedStyle(e).fontSize);gleiten(V,()=>{tun();if(!liest)e.innerHTML=''},380);if(liest&&!ruhig.matches)e.animate([{opacity:0},{opacity:1}],{duration:260,delay:230,fill:'backwards'})}else tun();baum();
   if(!f){S.querySelector('.bar').innerHTML='';e.innerHTML='';return}
-  const m=A[f.a],K=f.K[o.ln],k=K.o,F=[...o.L].sort((p,q)=>datum(A[p.a])-datum(A[q.a])).flatMap(q=>q.K.map((_,n)=>[q.a,n])),i=F.findIndex(([a,n])=>a==f.a&&n==o.ln),nb=d=>F.length>1?F[(i+d+F.length)%F.length]:null,p=nb(-1),q=nb(1),h=vurl(o.v,f.a,o.ln),pf=(x,t,l)=>x?`<a class="pf" data-zu href="${vurl(o.v,...x)}" aria-label="${l}: ${E(A[x[0]].n)}">${t}</a>`:'';
+  const m=A[f.a],K=f.K[o.ln],k=K.o,F=o.L.flatMap(q=>q.K.map((k,n)=>[q.a,n,k.o.g?0:1])).sort((p,q)=>datum(A[p[0]])-datum(A[q[0]])||p[2]-q[2]||zeitlich(p[0],q[0])||p[1]-q[1]),i=F.findIndex(([a,n])=>a==f.a&&n==o.ln),nb=d=>F.length>1?F[(i+d+F.length)%F.length]:null,p=nb(-1),q=nb(1),h=vurl(o.v,f.a,o.ln),pf=(x,t,l)=>x?`<a class="pf" data-zu href="${vurl(o.v,...x)}" aria-label="${l}: ${E(A[x[0]].n)}">${t}</a>`:'';
   S.querySelector('.bar').innerHTML=`<a href="${vurl(o.v)}">‹ ${o.c},${o.v}</a><span><b>${E(m.n)}</b><small>${E(k.w)}</small></span><span>${pf(p,'‹','Vorige Stelle')}${pf(q,'›','Nächste Stelle')}</span>`;
   const kopf=`<article class="les"><h2 tabindex="-1"><a href="${new URL(`autor/${m.s}/`,ROOT)}">${E(m.n)}</a></h2><p class="kl">${hatUm(m)}</p><p class="kl">${k.g?'Kommentarstelle '+zuB(o.b):'Rückgriff in einem anderen Werk'}</p><p class="wt">${E(k.w)}</p>${k.k?`<h3>${E(k.k)}</h3>`:''}`;
   e.innerHTML=kopf+wartet+'</article>';if(!breit.matches)scrollTo(0,0);else e.scrollTop=0;imBaum();
@@ -343,7 +349,7 @@ document.addEventListener('click',async e=>{
   if(x=='nochmal')zustand();
   if(x=='jh')jahrhundert(+b.dataset.j)
   if(x=='bez'){ort.x.w=!ort.x.w;baum()}
-  if(x=='mehrk'){ort.x['m'+b.dataset.a]=1;baum()}
+  if(x=='mehrk'){ort.x[b.dataset.a]=1;baum()}
   if(x=='ruhe'){const n=!lag('ruhe');lag('ruhe',n);b.closest('.vers').classList.toggle('solo',n);b.textContent=n?ort?'Baum zeigen':'Kapitel zeigen':'Nur Text'}
   if(x=='tab'){$$('[data-x=tab]').forEach(t=>{const da=t==b;t.ariaPressed=da;$('#'+t.dataset.t).hidden=!da})}
   if(x=='mehr'){const d=b.nextElementSibling;d.hidden=!d.hidden;b.ariaExpanded=!d.hidden;b.dataset.t??=b.textContent;b.textContent=d.hidden?b.dataset.t:'Weniger zeigen'}
