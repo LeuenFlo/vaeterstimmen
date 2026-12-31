@@ -14,6 +14,7 @@ Gesammelt am 28. Dezember 2026. Rechts steht, was die Seite daraus macht.
 ## Leiser Rand
 
 - Der Lesetext steht allein, am Rand liegt je Stimme ein Punkt.
+- Auslegungen (Werke zu diesem Buch, Feld `g`) stehen vor Bezugnahmen (der Vers in einem anderen Werk). Am Rand sind sie kräftig und blass, auf den Jahrhunderten voll und leer. Bezugnahmen sind eingeklappt, sobald es im Jahrhundert eine Auslegung gibt.
 - Ein Vers öffnet direkt seinen Überblick. Der Vers gleitet an seinen Platz, dieselben Punkte wandern auf ihre Jahrhunderte (gut 0,6 s).
 - Zurück bewegt sich nichts: Der Vers erscheint zuerst, der Text ringsum folgt.
 - Schritt für Schritt: Bibeltext, dann der Vers in der Mitte und links nur die Jahrhunderte mit ihren Punkten, dann ein Jahrhundert mit Vätern und Werken, dann eine Stimme im ganzen Kapitel. Erst jetzt rückt der Vers nach oben. Die Stelle zum Vers ist golden, der Text davor und danach blasser.
