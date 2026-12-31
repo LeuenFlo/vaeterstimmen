@@ -82,9 +82,9 @@ function aufbau(){
 }
 const datei=o=>`v/${B[o.b].s}-${o.c}.json`,vEl=v=>$(`.v[data-v="${v}"]`),kopfH=()=>$('#kopf').offsetHeight;
 const verse=()=>ort.autor===null||!ort.D?null:new Set(ort.D.filter(o=>o.a===ort.autor).flatMap(o=>o.v.map(x=>x[0])));
-// Auslegung: Das Werk behandelt dieses Buch. Bezugnahme: Der Vers kommt in einem anderen Werk vor.
+// Kommentarstelle: Das Werk behandelt dieses Buch. Rückgriff: Der Vers kommt in einem anderen Werk vor.
 const ausleger=v=>new Set(ort.D.filter(o=>o.g&&o.v.some(x=>x[0]==v)).map(o=>o.a));
-const art2=(a,b)=>[a&&zahl(a,'Auslegung','Auslegungen'),b&&zahl(b,'Bezugnahme','Bezugnahmen')].filter(Boolean);
+const art2=(a,b)=>[a&&zahl(a,'Kommentarstelle','Kommentarstellen'),b&&zahl(b,'Rückgriff','Rückgriffe')].filter(Boolean);
 // Autoren eines Verses: zuerst die Ausleger, dann nach Todesjahr. Die Punkte am Rand stehen in derselben Reihenfolge.
 const autoren=(v,G=ausleger(v))=>[...new Set(ort.D.filter(o=>o.v.some(x=>x[0]==v)).map(o=>o.a))].sort((p,q)=>G.has(q)-G.has(p)||(A[p].y||9999)-(A[q].y||9999)||(A[p].n<A[q].n?-1:1));
 async function zustand(neu){
@@ -258,7 +258,7 @@ async function stimme(){
   if(!f){S.querySelector('.bar').innerHTML='';e.innerHTML='';return}
   const m=A[f.a],K=f.K[o.ln],k=K.o,F=[...o.L].sort((p,q)=>datum(A[p.a])-datum(A[q.a])).flatMap(q=>q.K.map((_,n)=>[q.a,n])),i=F.findIndex(([a,n])=>a==f.a&&n==o.ln),nb=d=>F.length>1?F[(i+d+F.length)%F.length]:null,p=nb(-1),q=nb(1),h=vurl(o.v,f.a,o.ln),pf=(x,t,l)=>x?`<a class="pf" data-zu href="${vurl(o.v,...x)}" aria-label="${l}: ${E(A[x[0]].n)}">${t}</a>`:'';
   S.querySelector('.bar').innerHTML=`<a href="${vurl(o.v)}">‹ ${o.c},${o.v}</a><span><b>${E(m.n)}</b><small>${E(k.w)}</small></span><span>${pf(p,'‹','Vorige Stelle')}${pf(q,'›','Nächste Stelle')}</span>`;
-  const kopf=`<article class="les"><h2 tabindex="-1"><a href="${new URL(`autor/${m.s}/`,ROOT)}">${E(m.n)}</a></h2><p class="kl">${hatUm(m)}</p><p class="kl">${k.g?'Auslegung '+zuB(o.b):'Bezugnahme in einem anderen Werk'}</p><p class="wt">${E(k.w)}</p>${k.k?`<h3>${E(k.k)}</h3>`:''}`;
+  const kopf=`<article class="les"><h2 tabindex="-1"><a href="${new URL(`autor/${m.s}/`,ROOT)}">${E(m.n)}</a></h2><p class="kl">${hatUm(m)}</p><p class="kl">${k.g?'Kommentarstelle '+zuB(o.b):'Rückgriff in einem anderen Werk'}</p><p class="wt">${E(k.w)}</p>${k.k?`<h3>${E(k.k)}</h3>`:''}`;
   e.innerHTML=kopf+wartet+'</article>';if(!breit.matches)scrollTo(0,0);else e.scrollTop=0;imBaum();
   let T;const gilt=()=>ort==o&&o.la===f.a&&f.K[o.ln]===K&&e.isConnected;try{T=await kapitel(k.i)}catch{if(gilt())e.innerHTML=kopf+fehlt+'</article>';return}if(!gilt())return;
   const M=new Map;for(const[a,x]of K.alle){if(!M.has(a.p))M.set(a.p,[]);M.get(a.p).push([x[1],x[2]])}
