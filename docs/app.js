@@ -208,6 +208,20 @@ document.addEventListener('click',e=>{const w=e.target.closest('.lw');if(w)w.cla
 document.addEventListener('focusin',e=>{if(e.target.matches('.lw:focus-visible'))schild(e.target)});
 document.addEventListener('focusout',e=>{if(e.target.matches('.lw'))schildZu()});
 document.addEventListener('keydown',e=>{const w=$('#lw');if(w&&e.key=='Escape'){e.stopImmediatePropagation();e.preventDefault();schildZu()}else if(e.target.matches?.('.lw')&&(e.key=='Enter'||e.key==' ')){e.preventDefault();w?schildZu():schild(e.target)}},true);
+// Bericht als PDF: Der neue Tab muss sofort beim Klick aufgehen, sonst sperrt ihn der Browser. Gebaut wird hier, bericht.js lädt erst jetzt.
+async function pdf(b){
+  if(b.disabled||!ort?.D||!ort.v)return;const o=ort,v=o.v,x=o.T.find(x=>x.v==v),w=open('','_blank'),nur=!!b.dataset.g,name=`${B[o.b].n} ${o.c},${v}`;b.disabled=true;
+  if(w){w.document.title=name;w.document.body.innerHTML='<p style="font:20px Georgia,serif;text-align:center;margin-top:38vh">Bericht wird erstellt …</p>'}
+  try{
+    const M=stellen(o.D,v),L=[...M].sort(([p],[q])=>zeitlich(p,q)).flatMap(([a,K])=>K.map((k,i)=>({o:k.o,x:k.alle.map(([s,x])=>[s.p,x[1],x[2]]),u:url(o.b,o.c,v,`?lies=${A[a].s}.${i+1}`)})).sort((p,q)=>p.o.n-q.o.n||p.o.j-q.o.j)).filter(e=>!nur||e.o.g);
+    const{bericht}=await import(new URL('bericht.js',ROOT)),{blob}=await bericht({ROOT,buch:B[o.b].n,c:o.c,v,text:x.t,griechisch:x.g,ausgabe:UE[o.ausg||'']+(o.ausg=='leonberger'?', CC BY-NC-ND':''),A,L,adresse:url(o.b,o.c,v),kapitel});
+    // Mit Service Worker bekommt das PDF eine richtige Adresse und damit beim Speichern einen Namen
+    let u=URL.createObjectURL(blob);const datei=name.replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/[^\w]+/g,'-')+(nur?'-Kommentarstellen':'')+'.pdf';
+    if(navigator.serviceWorker?.controller)try{const c=await caches.open('bericht'),z=new URL('bericht/'+datei,ROOT).href;for(const k of(await c.keys()).slice(0,-4))await c.delete(k);await c.put(z,new Response(blob,{headers:{'Content-Type':'application/pdf','Content-Length':blob.size,'Content-Disposition':`inline; filename="${datei}"`}}));u=z}catch{}
+    if(w&&!w.closed)w.location.replace(u);else if(!w){const a=document.createElement('a');a.href=u;a.download=datei;a.click()}
+  }catch(e){console.error(e);w?.close();melde('Der Bericht ließ sich nicht erstellen. Prüfe die Verbindung.');b.textContent='Nochmals versuchen'}
+  b.disabled=false;
+}
 function vers(){
   const o=ort,x=o.T.find(x=>x.v==o.v),m=o.D?stellen(o.D,o.v):new Map;reg={};
   o.alleL=o.D?autoren(o.v).map((a,i)=>{const K=m.get(a);return{a,i,K,g:K.some(k=>k.o.g)}}):[];
@@ -217,7 +231,7 @@ function vers(){
   const reihen=J.map(j=>{const L=zu(j);return `<section class="jr" data-j="${j}"><button class="jk" data-x="jh" data-j="${j}" aria-expanded="false" ${L.length?'':'disabled'} aria-label="${[jt(j),zahl(L.length,'Stimme','Stimmen'),...art2(...zahlen(L))].join(', ')}"><span>${jt(j)}</span><span class="jp">${L.map(q=>`<i${q.g?'':' class="w"'} data-i="${q.i}" data-a="${q.a}"></i>`).join('')}</span></button><div class="baum"></div></section>`}).join(''),[nA,nB]=zahlen(o.alleL);
   $('.vp').innerHTML=pf(-1,'‹','Voriger Vers')+pf(1,'›','Nächster Vers');
   $('#stim').innerHTML=`<aside class="ba"><div class="bk"><a href="${url(o.b,o.c,0,o.autor!==null?'?autor='+A[o.autor].s:'')}">‹ ${E(B[o.b].n)} ${o.c}</a><span>${pf(-1,'‹','Voriger Vers')}${pf(1,'›','Nächster Vers')}</span></div>${o.nur&&n>1?`<div class="kn"><a data-zu href="${url(o.b,o.c,o.v)}">Alle ${n} Stimmen zeigen</a></div>`:''}<nav class="bs jre" aria-label="Stimmen nach Jahrhundert">${reihen}</nav></aside>
-<section class="rt"><div class="vs"><div class="vo"><h1 tabindex="-1">${E(B[o.b].n)} ${o.c},${o.v}</h1><button class="ruhe" data-x="ruhe"></button></div><p class="vt${dicht(x)?' w':''}"${SPL[o.u]?` lang="${SPL[o.u]}"`:''}>${E(x.t)}</p>${x.g?`<p class="gk" lang="grc">${griech(x)}</p>`:B[o.b].s=='joh'&&(o.c==7&&o.v==53||o.c==8&&o.v<12)?`<p class="gk">${'Der SBLGNT hat Johannes 7,53–8,11 nicht im Haupttext, weil der Abschnitt in den ältesten Handschriften fehlt.'}</p>`:''}<p class="kl que"><a href="${new URL('einstellungen/',ROOT).href}"><span class="sr">Übersetzung ändern: </span>${UE[o.ausg||'']}${x.g?'<span class="gq"> · Griechisch: SBLGNT</span>':''}</a></p><p class="kl anz">${x.a?o.D?o.nur?`Nur ${E(A[o.autor].n)}`:`<span>${zahl(n,'Stimme','Stimmen')}</span>${nA?`<span><i></i>${art2(nA,0)}</span>`:''}${nB?`<span><i class="w"></i>${art2(0,nB)}</span>`:''}`:'':'Zu diesem Vers gibt es in der Sammlung keine Stimme.'}</p></div><div class="bar"></div><div class="sc"></div></section>`;
+<section class="rt"><div class="vs"><div class="vo"><h1 tabindex="-1">${E(B[o.b].n)} ${o.c},${o.v}</h1><button class="ruhe" data-x="ruhe"></button></div><p class="vt${dicht(x)?' w':''}"${SPL[o.u]?` lang="${SPL[o.u]}"`:''}>${E(x.t)}</p>${x.g?`<p class="gk" lang="grc">${griech(x)}</p>`:B[o.b].s=='joh'&&(o.c==7&&o.v==53||o.c==8&&o.v<12)?`<p class="gk">${'Der SBLGNT hat Johannes 7,53–8,11 nicht im Haupttext, weil der Abschnitt in den ältesten Handschriften fehlt.'}</p>`:''}<p class="kl que"><a href="${new URL('einstellungen/',ROOT).href}"><span class="sr">Übersetzung ändern: </span>${UE[o.ausg||'']}${x.g?'<span class="gq"> · Griechisch: SBLGNT</span>':''}</a></p><p class="kl anz">${x.a?o.D?o.nur?`Nur ${E(A[o.autor].n)}`:`<span>${zahl(n,'Stimme','Stimmen')}</span>${nA?`<span><i></i>${art2(nA,0)}</span>`:''}${nB?`<span><i class="w"></i>${art2(0,nB)}</span>`:''}`:'':'Zu diesem Vers gibt es in der Sammlung keine Stimme.'}</p>${n&&'Segmenter'in Intl?`<div class="ber"><p class="kl" id="bt">Bericht als PDF öffnen</p><div role="group" aria-labelledby="bt">${nA&&nB?`<button data-x="pdf" data-g="1">${art2(nA,0)}</button>`:''}<button data-x="pdf">${nA&&nB?'Alle '+(nA+nB)+' Stellen':art2(nA,nB)[0]}</button></div></div>`:''}</div><div class="bar"></div><div class="sc"></div></section>`;
   stimme();
 }
 // Ein Vater mit seinen Stellen einer Art. K: [Stelle, Nummer in der Adresse]. Wer beides hat, steht zweimal.
@@ -354,7 +368,7 @@ document.addEventListener('click',async e=>{
   if(x=='tab'){$$('[data-x=tab]').forEach(t=>{const da=t==b;t.ariaPressed=da;$('#'+t.dataset.t).hidden=!da})}
   if(x=='mehr'){const d=b.nextElementSibling;d.hidden=!d.hidden;b.ariaExpanded=!d.hidden;b.dataset.t??=b.textContent;b.textContent=d.hidden?b.dataset.t:'Weniger zeigen'}
   if(x=='merk'){const da=merk.some(k=>k.id==r.id);merk=da?merk.filter(k=>k.id!=r.id):[...merk,r];lag('merk',merk);b.ariaPressed=!da;b.textContent=da?'Merken':'Gemerkt';melde(da?'Von der Merkliste genommen':'Gemerkt');mz()}
-  if(x=='kopie')kopie(b,zitiere(r));if(x=='allekopie')kopie(b,merk.map(zitiere).join('\n\n'));
+  if(x=='pdf')pdf(b);if(x=='kopie')kopie(b,zitiere(r));if(x=='allekopie')kopie(b,merk.map(zitiere).join('\n\n'));
 });
 document.addEventListener('change',e=>{const t=e.target;if(t.id=='og'){opt.g=t.checked;wende()}if(t.name=='ot'){opt.t=t.value;wende()}if(t.name=='ou'){opt.u=t.value==STD?'':t.value;wende()}});
 // Kontakt: Die Nachricht geht an Formspree. Ohne Skript schickt der Browser das Formular selbst ab.
