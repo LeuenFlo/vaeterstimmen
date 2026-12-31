@@ -38,7 +38,7 @@ const titel=(t,zu,wohin)=>`<div class="ti"><h1>${t}</h1><a class="zu" href="${zu
 for(const x of [...B.map(b=>b.s),'autoren','autor','merkliste','suche','hinweise','kontakt','einstellungen'])fs.rmSync(D+x,{recursive:true,force:true});
 
 // Kontaktformular: Kennung aus Formspree (formspree.io/f/KENNUNG). Sie ist öffentlich, die E-Mail-Adresse steht nur bei Formspree. Leer = kein Formular, keine Links.
-const FORM=process.env.FORM??'';
+const FORM=process.env.FORM??'meakdrnq';
 // Start
 // Ton eines Feldes: Väter pro Vers, von Glas bis Lapis (Klassen d0 bis d20), für Bücher und Kapitel gleich
 const ST=[0,3,6,10,14,20],ton=x=>{let j=0;while(j<4&&x>=ST[j+1])j++;return'd'+Math.round(4*(j+Math.min(1,(x-ST[j])/(ST[j+1]-ST[j]))))},mittel=b=>{const s=b.c.reduce((p,[n,x])=>[p[0]+n,p[1]+n*x],[0,0]);return[s[0],Math.round(s[1]/s[0]*10)/10]};
