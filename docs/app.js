@@ -78,7 +78,7 @@ document.addEventListener('pointerdown',vorab,{passive:true});let warte;document
 // Steine der Startseite so groß wie möglich, ohne dass man scrollen muss
 function aufbau(){
   landen();const l=$('.lesen');ort=null;buch=null;html.classList.remove('vers-auf','werk-auf');
-  if(l)ort={b:+l.dataset.b,c:+l.dataset.c,v:0,autor:null,T:$$('.v').map(e=>({v:+e.dataset.v,a:+e.dataset.a,t:e.querySelector('.t')?.textContent||e.querySelector('em').textContent,g:e.querySelector('.gk')?.textContent||''}))};
+  if(l)ort={b:+l.dataset.b,c:+l.dataset.c,v:0,autor:null,T:$$('.v').map(e=>({v:+e.dataset.v,a:+e.dataset.a,t:e.querySelector('.t')?.textContent||e.querySelector('em').textContent,g:e.querySelector('.gk')?.textContent||'',n:e.querySelector('.gk')?.dataset.n}))};
 }
 const datei=o=>`v/${B[o.b].s}-${o.c}.json`,vEl=v=>$(`.v[data-v="${v}"]`),kopfH=()=>$('#kopf').offsetHeight;
 const verse=()=>ort.autor===null||!ort.D?null:new Set(ort.D.filter(o=>o.a===ort.autor).flatMap(o=>o.v.map(x=>x[0])));
@@ -186,6 +186,23 @@ function stellen(D,v,a){
   return new Map([...m].map(([a,f])=>[a,[...f.values()].sort((p,q)=>q.x[3]-p.x[3])]));
 }
 const vurl=(v,a=null,n=0)=>{const q=new URLSearchParams;if(ort.autor!==null)q.set('autor',A[ort.autor].s);if(a!==null)q.set('lies',A[a].s+'.'+(n+1));return url(ort.b,ort.c,v,q.size?'?'+q:'')};
+// Griechisch im geöffneten Vers: Wo NA28 anders liest, ist das Wort gepunktet unterstrichen und zeigt ein Schild
+const griech=x=>{let i=0,h='';for(const[a,b,t]of JSON.parse(x.n||'[]')){h+=E(x.g.slice(i,a))+`<span class="lw" role="button" tabindex="0" data-t="${E(t)}" aria-description="${t?'NA28: '+E(t):'fehlt in NA28'}">${E(x.g.slice(a,b))}</span>`;i=b}return h+E(x.g.slice(i))};
+let schildZeit,maus=false;
+const schildZu=()=>{clearTimeout(schildZeit);$('#lw')?.remove();$('.lw.an')?.classList.remove('an')};
+const schild=w=>{
+  clearTimeout(schildZeit);if(w.classList.contains('an'))return;schildZu();const p=w.parentNode,t=w.dataset.t;w.classList.add('an');
+  p.insertAdjacentHTML('beforeend',`<span id="lw" lang="de" aria-hidden="true">${t?`NA28 <span${t[0]=='V'?'':' lang="grc"'}>${E(t)}</span>`:'fehlt in NA28'}</span>`);
+  const s=$('#lw'),k=p.getBoundingClientRect(),R=[...w.getClientRects()],r=R[0],u=R.at(-1);
+  s.style.left=Math.max(0,Math.min(r.left-k.left+r.width/2-s.offsetWidth/2,k.width-s.offsetWidth))+'px';
+  s.style.top=(r.top-s.offsetHeight<kopfH()?u.bottom-k.top+5:r.top-k.top-s.offsetHeight-3)+'px';
+};
+document.addEventListener('pointerdown',e=>{maus=e.pointerType=='mouse'},{passive:true});
+document.addEventListener('pointerover',e=>{if(e.pointerType!='mouse')return;const w=e.target.closest?.('.lw');if(w)schild(w);else if(e.target.closest?.('#lw'))clearTimeout(schildZeit);else if($('#lw')){clearTimeout(schildZeit);schildZeit=setTimeout(schildZu,140)}},{passive:true});
+document.addEventListener('click',e=>{const w=e.target.closest('.lw');if(w)w.classList.contains('an')&&!maus?schildZu():schild(w);else if(!e.target.closest('#lw'))schildZu()});
+document.addEventListener('focusin',e=>{if(e.target.matches('.lw:focus-visible'))schild(e.target)});
+document.addEventListener('focusout',e=>{if(e.target.matches('.lw'))schildZu()});
+document.addEventListener('keydown',e=>{const w=$('#lw');if(w&&e.key=='Escape'){e.stopImmediatePropagation();e.preventDefault();schildZu()}else if(e.target.matches?.('.lw')&&(e.key=='Enter'||e.key==' ')){e.preventDefault();w?schildZu():schild(e.target)}},true);
 function vers(){
   const o=ort,x=o.T.find(x=>x.v==o.v),m=o.D?stellen(o.D,o.v):new Map;reg={};
   o.alleL=o.D?autoren(o.v).map((a,i)=>{const K=m.get(a);return{a,i,K}}):[];
@@ -195,7 +212,7 @@ function vers(){
   const reihen=J.map(j=>{const L=zu(j);return `<section class="jr" data-j="${j}"><button class="jk" data-x="jh" data-j="${j}" aria-expanded="false" ${L.length?'':'disabled'} aria-label="${jt(j)}, ${zahl(L.length,'Stimme','Stimmen')}"><span>${jt(j)}</span><span class="jp">${L.map(q=>`<i data-i="${q.i}" data-a="${q.a}"></i>`).join('')}</span></button><div class="baum"></div></section>`}).join(''),jn=J.filter(j=>j<99&&zu(j).length).length;
   $('.vp').innerHTML=pf(-1,'‹','Voriger Vers')+pf(1,'›','Nächster Vers');
   $('#stim').innerHTML=`<aside class="ba"><div class="bk"><a href="${url(o.b,o.c,0,o.autor!==null?'?autor='+A[o.autor].s:'')}">‹ ${E(B[o.b].n)} ${o.c}</a><span>${pf(-1,'‹','Voriger Vers')}${pf(1,'›','Nächster Vers')}</span></div>${o.nur&&n>1?`<div class="kn"><a data-zu href="${url(o.b,o.c,o.v)}">Alle ${n} Stimmen zeigen</a></div>`:''}<nav class="bs jre" aria-label="Stimmen nach Jahrhundert">${reihen}</nav></aside>
-<section class="rt"><div class="vs"><div class="vo"><h1 tabindex="-1">${E(B[o.b].n)} ${o.c},${o.v}</h1><button class="ruhe" data-x="ruhe"></button></div><p class="vt${dicht(x)?' w':''}"${SPL[o.u]?` lang="${SPL[o.u]}"`:''}>${E(x.t)}</p>${x.g?`<p class="gk" lang="grc">${E(x.g)}</p>`:B[o.b].s=='joh'&&(o.c==7&&o.v==53||o.c==8&&o.v<12)?`<p class="gk">${'Der SBLGNT hat Johannes 7,53–8,11 nicht im Haupttext, weil der Abschnitt in den ältesten Handschriften fehlt.'}</p>`:''}<p class="kl que"><a href="${new URL('hinweise/',ROOT).href}"><span class="sr">Quelle: </span>${UE[o.ausg||'']}${x.g?'<span class="gq"> · Griechisch: SBLGNT</span>':''}</a></p><p class="kl anz">${x.a?o.D?o.nur?`Nur ${E(A[o.autor].n)}`:n>1?`${n} Stimmen${jn?` aus ${zahl(jn,'Jahrhundert','Jahrhunderten')}`:''}`:'1 Stimme':'':'Zu diesem Vers gibt es in der Sammlung keine Stimme.'}</p></div><div class="bar"></div><div class="sc"></div></section>`;
+<section class="rt"><div class="vs"><div class="vo"><h1 tabindex="-1">${E(B[o.b].n)} ${o.c},${o.v}</h1><button class="ruhe" data-x="ruhe"></button></div><p class="vt${dicht(x)?' w':''}"${SPL[o.u]?` lang="${SPL[o.u]}"`:''}>${E(x.t)}</p>${x.g?`<p class="gk" lang="grc">${griech(x)}</p>`:B[o.b].s=='joh'&&(o.c==7&&o.v==53||o.c==8&&o.v<12)?`<p class="gk">${'Der SBLGNT hat Johannes 7,53–8,11 nicht im Haupttext, weil der Abschnitt in den ältesten Handschriften fehlt.'}</p>`:''}<p class="kl que"><a href="${new URL('hinweise/',ROOT).href}"><span class="sr">Quelle: </span>${UE[o.ausg||'']}${x.g?'<span class="gq"> · Griechisch: SBLGNT</span>':''}</a></p><p class="kl anz">${x.a?o.D?o.nur?`Nur ${E(A[o.autor].n)}`:n>1?`${n} Stimmen${jn?` aus ${zahl(jn,'Jahrhundert','Jahrhunderten')}`:''}`:'1 Stimme':'':'Zu diesem Vers gibt es in der Sammlung keine Stimme.'}</p></div><div class="bar"></div><div class="sc"></div></section>`;
   stimme();
 }
 // Links: Ein Jahrhundert ist offen und zeigt seine Väter mit allen Werken, die anderen sind schmale Zeilen

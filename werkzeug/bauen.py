@@ -143,7 +143,7 @@ for bi,b in enumerate(NT):
     G={}
     for l in gr.splitlines():
         m=re.match(r'\S+ (\d+):(\d+)\t(.+)',l)
-        if m:G[(int(m[1]),int(m[2]))]=re.sub('[⸀⸁⸂⸃⸄⸅⟦⟧]','',m[3]).strip()
+        if m:G[(int(m[1]),int(m[2]))]=re.sub('[⸀⸁⸂⸃⸄⸅⟦⟧][0-9]?','',m[3]).strip()
     L=[];K2=[]
     for c in leo[bi]['chapters']:
         cn=c['chapter'];vs={v['verse']:v['text'].strip() for v in c['verses']}

@@ -28,6 +28,7 @@ python3 -m http.server -d docs
 | `docs/app.js`, `docs/stil.css`, `docs/sw.js` | Bedienung, Gestaltung, Offline-Speicher. Von Hand bearbeiten |
 | `docs/film/` | der Film zur Einladung auf der Startseite: `film.mp4`, `film-klein.mp4` fürs Handy, zwei Standbilder. Der Browser merkt sich unter `vs.film`, dass er vorgeschlagen wurde |
 | `werkzeug/bauen.py` | erzeugt die Daten neu aus den Quellen |
+| `werkzeug/na28.py` | zieht aus dem Apparat des SBLGNT alle Abweichungen von NA28 nach `na28.json`: für die Liste `na28/` und das Schild am griechischen Wort im geöffneten Vers |
 | `werkzeug/seiten.mjs` | erzeugt die HTML-Seiten. Nach jeder Änderung an Daten, Stil oder Skript ausführen: `node werkzeug/seiten.mjs` |
 
 Felder einer Stelle: `a` Autor (Zeile in `autoren.json`), `w` Werk, `k` Kapitel, `u` Link, `g` 1 = Werk legt dieses Buch aus, `i` Nummer des Kapitels, `p` Absatz, `n` und `j` Werk und Kapitel beim Autor, `v` Liste aus `[Vers, Markierung von, bis, Rang, kurzer Satz]`.
