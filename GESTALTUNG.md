@@ -25,6 +25,7 @@ Gesammelt am 28. Dezember 2026. Rechts steht, was die Seite daraus macht.
 - Ein Buch wächst beim Antippen zur Seite mit einem Feld je Kapitel. Bücher mit nur einem Kapitel öffnen direkt den Text.
 - „Väter“ öffnet neun Spalten, eine je Jahrhundert, gefüllt mit einem Punkt pro Stimme, am Handy neun Zeilen. Ein Tipp öffnet nur dieses Jahrhundert, je Vater ein Feld.
 - Der Kopf ist der Pfad: Buch, Kapitel, Vers. Jedes Feld führt eine Ebene zurück. Am Handy stehen dort nur ein Pfeil zurück und die Stelle.
+- „Als PDF“ steht leise unter den Zahlen eines Verses. Ein Klick öffnet den Bericht mit allen Stellen in einem neuen Tab, Kommentarstellen zuerst. Er entsteht im Browser (`docs/bericht.js`, PDFKit in `docs/pdf/`), ab 31 Stellen mit einem statt zwei Sätzen Umgebung.
 - Links und rechts vom Text liegen das vorige und das nächste Kapitel, am Handy als Pfeile im Kopf.
 - Unter dem geöffneten Vers steht klein die Ausgabe, mit Griechisch auch SBLGNT. Ein Klick führt zu den Quellen mit allen Lizenzen.
 - Das i beim griechischen Text erklärt in einem Fenster kurz den SBLGNT und die Unterschiede zu Nestle-Aland. Derselbe Text steht auf der Quellenseite.
